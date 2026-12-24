@@ -39,6 +39,18 @@ function picksPage(friend) {
         +friend,
       )
     : "";
+  const shared = mine.filter((k) => list.includes(k));
+  const favorite = list.find((k) => shared.includes(k));
+  const insight =
+    shared.length < 2
+      ? "North Harbor with Mira"
+      : favorite === shared[0]
+        ? "You both put " + titleOf(favorite) + " first among shared picks"
+        : "Mira prefers " +
+          titleOf(favorite) +
+          ". You’d revisit " +
+          titleOf(shared[0]) +
+          " first.";
   const rows = list
     .map((k, i) => {
       const rank = mine.indexOf(k) + 1;
@@ -66,8 +78,8 @@ function picksPage(friend) {
               "pickLink",
             )
           : jump(
-              i === 0 || list.length === 1 ? "Edit" : "Compare",
-              i === 0 || list.length === 1 ? "Rating/" + k : "Duel/" + k,
+              i < 2 ? "Edit" : "Compare",
+              i < 2 ? "Rating/" + k : "Duel/" + k,
               "pickLink",
             )) +
         "</section>"
@@ -82,7 +94,7 @@ function picksPage(friend) {
     ) +
     tabs +
     (friend
-      ? "<h2>North Harbor with Mira</h2>"
+      ? "<h2>" + clean(insight) + "</h2>"
       : "<h2>Where you’d return first</h2>") +
     rows +
     (!friend && mine.length > 1
@@ -113,7 +125,7 @@ function duelPage(k) {
   const pair = [list[i - 1], k];
   return (
     header("Head to head", "Picks", "Cancel") +
-    "<h2>Which would you revisit first?</h2><p>Choose who takes spot #" +
+    "<h2>Which would you revisit first?</h2><p>Pick the place for spot #" +
     i +
     ". Your recommendations stay the same.</p>" +
     pair
