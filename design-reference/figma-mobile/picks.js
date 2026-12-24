@@ -1,0 +1,134 @@
+// Keep explicit revisit choices independent of the recommendation scale.
+function revisitOrder() {
+  const rated = keys.filter((k) => Number.isInteger(app.ratings[k]));
+  const order = (app.order || []).filter((k) => rated.includes(k));
+  for (const k of rated.sort((a, b) => app.ratings[b] - app.ratings[a])) {
+    if (order.includes(k)) continue;
+    const i = order.findIndex((x) => app.ratings[x] < app.ratings[k]);
+    order.splice(i < 0 ? order.length : i, 0, k);
+  }
+  return order;
+}
+function prefer(first, other) {
+  const order = revisitOrder();
+  const a = order.indexOf(first),
+    b = order.indexOf(other);
+  if (a < 0 || b < 0) return;
+  if (a > b) order.splice(b, 0, ...order.splice(a, 1));
+  app.order = order;
+}
+function picksPage(friend) {
+  const mine = revisitOrder();
+  const connected = !app.blocked && !app.removed;
+  friend = friend && connected;
+  const notes = {
+    cups: "The window seat and a warm cardamom bun.",
+    gallery: "Pull your own print on the hand press.",
+    books: "Start under the stairs for field guides.",
+  };
+  const list = friend ? Object.keys(notes) : mine;
+  const pending = [...new Set(app.visits.map((v) => v.place))].find(
+    (k) => !mine.includes(k),
+  );
+  const tabs = connected
+    ? segment(
+        [
+          ["Only me", "Picks"],
+          ["Mira’s picks", "Picks/Mira"],
+        ],
+        +friend,
+      )
+    : "";
+  const rows = list
+    .map((k, i) => {
+      const rank = mine.indexOf(k) + 1;
+      const sub = friend ? notes[k] : goals[app.ratings[k]];
+      const caption = friend && rank ? "Your #" + rank + " · " + sub : sub;
+      return (
+        '<section class="pick">' +
+        jump(
+          "<em>" +
+            String(i + 1).padStart(2, "0") +
+            "</em>" +
+            picture(k) +
+            "<span>" +
+            titleOf(k) +
+            "<small>" +
+            caption +
+            "</small></span>",
+          placeLink(k),
+          "pickPlace",
+        ) +
+        (friend
+          ? action(
+              app.saved.includes(k) ? "Saved ✓" : "Save",
+              "save:" + k,
+              "pickLink",
+            )
+          : jump(
+              i === 0 || list.length === 1 ? "Edit" : "Compare",
+              i === 0 || list.length === 1 ? "Rating/" + k : "Duel/" + k,
+              "pickLink",
+            )) +
+        "</section>"
+      );
+    })
+    .join("");
+  return (
+    header(
+      friend ? "Mira’s ranking" : "Your ranking",
+      friend ? "Profile" : "Passport",
+      "Passport",
+    ) +
+    tabs +
+    (friend
+      ? "<h2>North Harbor with Mira</h2>"
+      : "<h2>Where you’d return first</h2>") +
+    rows +
+    (!friend && mine.length > 1
+      ? primary("Choose your top spot", "Duel/" + mine[1])
+      : "") +
+    (!friend && pending
+      ? row(
+          "Rank " + titleOf(pending),
+          "Visited · No recommendation yet",
+          "Rating/" + pending,
+          pending,
+        )
+      : "") +
+    (!friend && !pending && !mine.length
+      ? row(
+          "Find your first place",
+          "Rate a visit to start ranking",
+          "Discover",
+        )
+      : "") +
+    (friend ? row("See saved places", "Plan your next Odyssey", "Saved") : "")
+  );
+}
+function duelPage(k) {
+  const list = revisitOrder(),
+    i = list.indexOf(k);
+  if (i < 1) return picksPage(false);
+  const pair = [list[i - 1], k];
+  return (
+    header("Head to head", "Picks", "Cancel") +
+    "<h2>Which would you revisit first?</h2><p>Choose who takes spot #" +
+    i +
+    ". Your recommendations stay the same.</p>" +
+    pair
+      .map((x, j) =>
+        action(
+          picture(x) +
+            "<span>" +
+            titleOf(x) +
+            "<small>" +
+            goals[app.ratings[x]] +
+            "</small></span>",
+          "prefer:" + x + ":" + pair[1 - j],
+          "duel",
+        ),
+      )
+      .join("")
+  );
+}

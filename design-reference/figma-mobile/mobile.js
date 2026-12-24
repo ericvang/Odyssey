@@ -244,6 +244,7 @@ function activity() {
     segment([
       ["Following", "Activity"],
       ["My Odysseys", "Passport"],
+      ["Ranks", "Picks"],
       ["Saved", "Saved"],
     ]) +
     shareFeed() +
@@ -490,6 +491,7 @@ function rating(k, shared) {
         ),
       )
       .join("") +
+    (!shared && value != null ? primary("View my ranking", "Picks") : "") +
     action("Clear recommendation", "rate:" + k + ":clear", "secondary")
   );
 }
@@ -807,6 +809,8 @@ function renderMobile(route) {
         "Book memory": "books",
       }[r] || "cups";
   const views = {
+    Picks: () => picksPage(arg === "Mira"),
+    Duel: () => duelPage(arg),
     Plan: () =>
       header("Your destination", "Discover") +
       hero(k) +
@@ -1108,6 +1112,10 @@ function renderMobile(route) {
     const [cmd, v, n] = control.dataset.do.split(":");
     let next = route;
     switch (cmd) {
+      case "prefer":
+        prefer(v, n);
+        next = "Picks";
+        break;
       case "localWalk":
         app.plan = localPicks.slice(0, 3);
         app.minutes = 45;
@@ -1211,6 +1219,10 @@ function renderMobile(route) {
         const prop = r === "Rating" ? v : "rating";
         if (n === "clear") delete dest[prop];
         else dest[prop] = +n;
+        if (r === "Rating") {
+          app.order = app.order?.filter((x) => x !== v);
+          app.order = revisitOrder();
+        }
         break;
       }
       case "remove":

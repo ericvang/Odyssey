@@ -384,7 +384,9 @@ function renderPassport(route) {
       !map +
       '">Odysseys</button><button data-do="map" aria-pressed="' +
       map +
-      '">Map</button><span class="count">' +
+      '">Map</button>' +
+      (owner || mira ? jump("Ranks", mira ? "Picks/Mira" : "Picks") : "") +
+      '<span class="count">' +
       visible.length +
       " Odysseys</span></section>" +
       (map
