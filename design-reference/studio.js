@@ -28,6 +28,11 @@ function render(){
  const visited=[...new Set(db.visits.map(v=>v.i))], condition=$('condition').value;
  let html='';
  switch(page){
+ case 'Study':{
+   const [label,title,body,choices,action,target]=studies[$('scenario').value];
+   html=heading(label,title)+'<p>'+body+'</p>'+(choices?'<label>Selection<select id="choice">'+choices.split('|').map(x=>'<option>'+x+'</option>').join('')+'</select></label>':'')+btn(action,'studyNext','action');
+   break
+ }
  case 'Welcome':html=heading('Odyssey','Keep a record of somewhere.')+go('Create a demo account','Username')+go('Demo sign-in','Username');break;
  case 'Username':html=heading('Your passport','Choose a name')+'<input id="username" maxlength="24" aria-label="Display name" placeholder="Explorer">'+btn('Continue','name','action');break;
  case 'Permission':html=heading('Nearby suggestions','Find the right place')+'<p>Use location while logging to suggest nearby places. You can also search by name.</p>'+btn('Try nearby suggestions','allow','action')+btn('Use manual search','deny');break;
@@ -37,7 +42,7 @@ function render(){
  case 'Focus':html=heading('Nearby / North Harbor','One place nearby')+'<div class="plate"><small>'+kinds[selected]+'</small><h3>'+places[selected]+'</h3></div>'+btn('View this place','place'+selected,'action')+btn('Next suggestion','next');break;
  case 'Log':html=heading('New entry','Where are you?')+(condition==='Nearby available'?'<p>Nearby in North Harbor</p>':'<p>'+esc(condition)+' · Search the demo place index.</p>')+'<label>Search places<input id="search" type="search" value="'+esc(query)+'" placeholder="Place name or category"></label><div id="results"></div>'+btn('Cancel','back');break;
  case 'Place':html=heading(kinds[selected],places[selected])+'<p>North Harbor</p>'+map([selected])+btn('Log a visit','confirm','action')+btn(db.saved.includes(selected)?'Remove from saved':'Want to go','save')+btn('Change place','change');break;
- case 'Confirm':html=heading('Confirm visit',places[selected])+'<p>'+kinds[selected]+' · North Harbor</p><label>Audience<select id="audience"><option>Only me</option><option>Friends</option></select></label><details><summary>Add a reaction or note</summary><label>Reaction<select id="reaction"><option></option><option>Loved it</option><option>Enjoyed it</option><option>Not for me</option></select></label><textarea id="note" aria-label="Private note"></textarea><label>Preview photo<input id="photo" type="file" accept="image/*"></label></details>'+btn(visited.includes(selected)?'Log a revisit':'Log discovery','commit','action')+btn('Change place','change');break;
+ case 'Confirm':html=heading('Confirm visit',places[selected])+'<p>'+kinds[selected]+' · North Harbor</p><label>Audience<select id="audience"><option>Only me</option><option>Friends</option></select></label><details><summary>Add a reaction or note</summary><label>Reaction<select id="reaction"><option></option><option>Loved it</option><option>Enjoyed it</option><option>Not for me</option></select></label><textarea id="note" aria-label="Private note"></textarea><label>Choose a demo photo<input id="photo" type="file" accept="image/*"></label></details>'+btn(visited.includes(selected)?'Log a revisit':'Log discovery','commit','action')+btn('Change place','change');break;
  case 'Receipt':html=heading('Visit ledger',receipt)+'<div class="stamp">Filed<strong>✓</strong>North Harbor</div><h3>'+places[selected]+'</h3><p>'+db.visits.at(-1)?.status+' · '+db.visits.at(-1)?.visibility+'</p>'+go('Open passport','Passport')+go('View in World','World')+btn('Done','back');break;
  case 'Activity':html=heading('Friends / dispatches','Activity')+(db.friend&&!db.blocked?'<small>Today · Mira Chen</small><h3>Discovered Alder Books</h3><p>Bookshop · North Harbor</p>'+btn('View discovery','place0','row')+btn(db.liked?'Appreciated ✓':'Appreciate','like')+btn(db.saved.includes(0)?'Saved ✓':'Want to go','saveFriend')+'<hr><p>You’re caught up.</p>':'<p>Your friends’ shared discoveries will appear here.</p>')+go('Manage friends','Friends');break;
  case 'Friends':html=heading('Connections','Friends')+'<label>Find by username<input id="friendSearch" placeholder="mira"></label><div id="friendResult"></div>';break;
@@ -54,9 +59,11 @@ function render(){
 function results(){const ids=[0,1,2].filter(i=>(places[i]+' '+kinds[i]).toLowerCase().includes(query.toLowerCase()));$('results').innerHTML=ids.map(i=>btn(places[i]+'<br><small>'+kinds[i]+' · North Harbor</small>','pick'+i,'row')).join('')||'<p>No results. Try another spelling or category.</p>'}
 function friendResult(){const q=$('friendSearch').value.trim().toLowerCase();$('friendResult').innerHTML='mira'.includes(q)?go('Mira Chen','Friend profile')+(db.blocked?'Blocked':btn(db.friend?'Remove friend':'Accept demo request','friend')):'No matching username.'}
 $('concept').innerHTML=directions.map((d,i)=>'<option value="'+i+'">'+d[0]+'</option>').join('');$('concept').value=direction;
+Object.keys(studies).forEach(s=>$('scenario').add(new Option(s,s)));
+$('scenario').onchange=()=>{if($('scenario').value){page='Study';render()}};
 $('concept').onchange=e=>{direction=Number(e.target.value);page=directions[direction][6];render()};
 $('condition').onchange=()=>render();
-document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;results()}if(e.target.id==='friendSearch')friendResult()});
+document.addEventListener('input',e=>{if(e.target.id==='username')e.target.setCustomValidity('');if(e.target.id==='search'){query=e.target.value;results()}if(e.target.id==='friendSearch')friendResult()});
 document.addEventListener('change',e=>{if(e.target.id==='zoom'){zoom=e.target.value;render()}});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -65,6 +72,12 @@ document.addEventListener('click',e=>{
  if(a.startsWith('place')||a.startsWith('pick')){selected=Number(a.at(-1));page=a.startsWith('pick')?'Confirm':'Place'}
  else if(a.startsWith('filter'))filter=a.slice(6);
  else switch(a){
+ case 'studyNext':{
+   const study=$('scenario').value,choice=$('choice')?.value;
+   if(study==='Category browsing')query=choice;
+   if(choice && places.includes(choice))selected=places.indexOf(choice);
+   page=studies[study][5];break
+ }
  case 'zoomCity':zoom='City';break;
  case 'confirm':page='Confirm';break;
  case 'change':query='';page='Log';break;
