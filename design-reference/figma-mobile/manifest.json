@@ -1,0 +1,9 @@
+{
+  "name": "Odyssey mobile journeys",
+  "id": "1786640025529149331",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}

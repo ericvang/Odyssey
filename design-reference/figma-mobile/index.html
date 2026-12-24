@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Odyssey · Outings</title>
+  <style>
+    body {
+      font: 15px Arial;
+      margin: 0;
+      background: #eaeaf1;
+      display: grid;
+      place-items: center;
+      height: 100dvh;
+    }
+    main {
+      width: 390px;
+      height: 844px;
+      background: white;
+      position: relative;
+      transform: scale(var(--zoom));
+      border-radius: 28px;
+      overflow: hidden;
+    }
+    div {
+      position: absolute;
+      overflow: hidden;
+    }
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    nav {
+      position: absolute;
+      top: 760px;
+      display: flex;
+    }
+    a {
+      width: 78px;
+      display: grid;
+      justify-items: center;
+      font: bold 11px Arial;
+      color: #191921;
+      text-decoration: none;
+      padding-top: 10px;
+      gap: 8px;
+    }
+    a:nth-child(3) svg {
+      background: #3049bd;
+      color: white;
+      border-radius: 100%;
+      padding: 6px;
+      margin: -6px;
+    }
+    [data-to] {
+      cursor: pointer;
+    }
+    main:after {
+      content: "";
+      position: absolute;
+      bottom: 8px;
+      left: 130px;
+      width: 130px;
+      height: 5px;
+      background: #191921;
+      border-radius: 3px;
+    }
+    body {
+      overflow: hidden;
+    }
+    main {
+      position: absolute;
+    }
+  </style>
+  <main></main>
+  <script src="screens.js"></script>
+  <script>
+    const main = document.querySelector("main");
+    function fit() {
+      main.style.setProperty(
+        "--zoom",
+        Math.min(innerWidth / 390, innerHeight / 844, 1),
+      );
+    }
+    function show() {
+      main.innerHTML =
+        pages[decodeURIComponent(location.hash.slice(1))] || pages.Activity;
+    }
+    function openTarget(e) {
+      const target = e.target.closest("[data-to]");
+      if (target) location.hash = ids[target.dataset.to];
+    }
+    main.onclick = openTarget;
+    main.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") openTarget(e);
+    };
+    onhashchange = show;
+    onresize = fit;
+    fit();
+    show();
+  </script>
+</html>
