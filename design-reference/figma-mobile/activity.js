@@ -5,7 +5,7 @@ function activityBody() {
     case 1:
       return myOdysseysPanel();
     case 2:
-      return picksPage(activityState.compare, true);
+      return circlePanel();
     case 3:
       return savedPanel();
     default:
@@ -115,6 +115,7 @@ function bindActivity(section) {
     activityState.offsets[2] = 0;
     render(activityState.compare ? 1 : -1);
   });
+  bindCircle(panel, render);
   render();
   return () => {
     activityState.offsets[activityState.tab] = panel.scrollTop;

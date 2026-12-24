@@ -21,11 +21,7 @@ function picksPage(friend, embedded = false) {
   const mine = revisitOrder();
   const connected = !app.blocked && !app.removed;
   friend = friend && connected;
-  const notes = {
-    cups: "The window seat and a warm cardamom bun.",
-    gallery: "Pull your own print on the hand press.",
-    books: "Start under the stairs for field guides.",
-  };
+  const notes = miraPicks;
   const list = friend ? Object.keys(notes) : mine;
   const pending = [...new Set(app.visits.map((v) => v.place))].find(
     (k) => !mine.includes(k),
