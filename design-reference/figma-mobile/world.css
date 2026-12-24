@@ -1,0 +1,265 @@
+.mobile:has(.globe) {
+  padding: 0;
+  overflow: hidden;
+}
+.globe {
+  position: relative;
+  height: 760px;
+  display: grid;
+  grid-template-rows: 50px 48px 54px minmax(0, 1fr) auto;
+  isolation: isolate;
+}
+.globe .segment {
+  margin: 0;
+  justify-content: space-evenly;
+}
+.globe .segment a {
+  font-size: 16px;
+}
+.globe .chips {
+  display: flex;
+  overflow: auto;
+  gap: 7px;
+  padding: 9px 14px;
+  scrollbar-width: none;
+}
+.globe .chips button,
+.globe .planet,
+.globe .area {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 22px;
+  padding: 0 14px;
+  min-height: 36px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.globe .chips [aria-pressed="true"] {
+  background: #171717;
+  color: white;
+}
+#earth {
+  position: relative;
+  z-index: 0;
+  background: #e6edf2;
+}
+#earth div {
+  overflow: visible;
+}
+#earth .leaflet-control-container,
+#earth .leaflet-control {
+  position: relative;
+}
+#earth .leaflet-control a {
+  min-height: 32px;
+  width: 32px;
+  font-size: 21px;
+  background: white;
+  padding: 0;
+}
+#earth .spot {
+  display: grid;
+  place-items: center;
+  background: white;
+  border: 2px solid #282828;
+  color: #181818;
+  font: 700 15px Arial;
+  border-radius: 50%;
+  box-shadow: 0 3px 8px #0002;
+}
+#earth .new {
+  font-size: 25px;
+  transform-origin: center;
+}
+#earth .group {
+  background: #161616;
+  color: white;
+  border-color: white;
+}
+#earth .been {
+  background: #cc400f;
+  color: white;
+  border-color: white;
+  font-size: 13px;
+}
+#earth .star {
+  background: #ffcf69;
+  font-size: 19px;
+}
+#earth .focused {
+  box-shadow: 0 0 0 6px #e64c1944;
+}
+.globe .planet,
+.globe .area {
+  position: absolute;
+  top: 164px;
+  left: 12px;
+  box-shadow: 0 3px 10px #0001;
+  z-index: 1;
+}
+.globe .area {
+  left: 50%;
+  transform: translateX(-50%);
+  background: #181818;
+  color: white;
+}
+.globe .area[hidden],
+.globe:has(.area:not([hidden])) .planet,
+.globe:has([data-snap="2"]) .planet,
+.globe:has([data-snap="2"]) .area {
+  display: none;
+}
+.tray {
+  position: relative;
+  z-index: 2;
+  background: white;
+  box-shadow: 0 -4px 16px #0001;
+  height: 305px;
+  border-radius: 20px 20px 0 0;
+  margin-top: -10px;
+  overflow: hidden;
+}
+.tray[data-snap="0"] {
+  height: 86px;
+}
+.tray[data-snap="2"] {
+  position: absolute;
+  inset: 152px 0 0;
+  height: 608px;
+  margin: 0;
+}
+.globe:has([data-snap="2"]) #earth {
+  height: 313px;
+}
+.globe .grip {
+  width: 100%;
+  height: 32px;
+  min-height: 32px;
+  touch-action: none;
+  cursor: grab;
+}
+.grip:before {
+  content: "";
+  width: 42px;
+  height: 4px;
+  border-radius: 6px;
+  background: #c1c1c4;
+}
+.results {
+  padding: 0 18px 30px;
+  overflow: auto;
+  height: calc(100% - 32px);
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.results h2 {
+  margin: 4px 0 8px;
+}
+.results article,
+.results footer {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.results article section {
+  flex: 1;
+}
+.results article img {
+  width: 94px;
+  height: 94px;
+  border-radius: 12px;
+}
+.results .close {
+  float: right;
+  min-height: 30px;
+  width: 30px;
+  font-size: 20px;
+}
+.results footer > * {
+  flex: 1;
+}
+.results .bookmark {
+  border: 1px solid #ddd;
+  border-radius: 12px;
+}
+.results .credit {
+  font-size: 11px;
+  margin: 5px 0;
+}
+.results .row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 82px;
+}
+.skeleton {
+  height: 200px;
+  background: repeating-linear-gradient(#f4f4f5 0 58px, white 58px 72px);
+}
+.offline .credit:before {
+  content: "Map tiles unavailable · ";
+}
+@media (prefers-reduced-motion: no-preference) {
+  .results article {
+    animation: enterRank 0.21s ease-out;
+  }
+}
+.globe .find {
+  display: flex;
+  padding: 5px 16px;
+  gap: 8px;
+}
+.globe .find input {
+  margin: 0;
+  border: none;
+  font-size: 15px;
+}
+.find button,
+.globe .suggest {
+  display: none;
+}
+.searching .find button {
+  display: inline-flex;
+}
+.searching .suggest {
+  display: block;
+  position: absolute;
+  inset: 98px 0 0;
+  background: white;
+  padding: 16px;
+  overflow: auto;
+  z-index: 5;
+}
+
+#earth .leaflet-tile-pane {
+  filter: saturate(0.52) contrast(0.92) brightness(1.04);
+}
+#earth .new {
+  border: 1px solid #999;
+}
+.globe .row {
+  text-align: left;
+  height: 84px;
+}
+.results {
+  position: relative;
+}
+.windowList {
+  box-sizing: border-box;
+}
+.windowList .row span {
+  overflow: hidden;
+  max-height: 64px;
+}
+.globe .emptyMap {
+  position: absolute;
+  top: 246px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  white-space: nowrap;
+  border-radius: 32px;
+  background: white;
+  box-shadow: 0 3px 10px #0002;
+}
+.globe .emptyMap[hidden] {
+  display: none;
+}

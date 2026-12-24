@@ -1,0 +1,102 @@
+.activityPanel .rankMode,
+.rankFilters,
+.rankMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rankMode {
+  background: #f2f2f4;
+  border-radius: 13px;
+  padding: 4px;
+  margin: 14px 0;
+}
+.rankMode button {
+  flex: 1;
+  min-height: 37px;
+  border-radius: 10px;
+  color: #656568;
+}
+.rankMode [aria-pressed="true"] {
+  background: white;
+  color: #161616;
+  box-shadow: 0 1px 4px #1112;
+}
+.rankFilters select {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  background: white;
+  border-radius: 11px;
+  font-size: 14px;
+}
+.rankMeta {
+  margin-top: 8px;
+}
+.rankMeta button,
+.activityPanel .rankBack {
+  font-size: 13px;
+  color: #56565b;
+  padding: 0;
+}
+.activityPanel .consensus,
+.activityPanel .voter {
+  width: 100%;
+  padding: 13px 0;
+  display: flex;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  font-size: 15px;
+  gap: 10px;
+}
+.consensus em {
+  width: 22px;
+  font-style: normal;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.consensus img {
+  width: 56px;
+  height: 66px;
+  border-radius: 9px;
+}
+.consensus span,
+.voter span {
+  flex: 1;
+}
+.consensus small {
+  margin-top: 2px;
+  font-size: 12px;
+}
+.consensus b {
+  font-size: 12px;
+}
+.voter b,
+.voter img {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f0f1f4;
+  font-size: 13px;
+}
+.activityPanel .voter[hidden] {
+  display: none;
+}
+.rankMethod {
+  padding: 18px 0;
+  color: #606064;
+  font-size: 14px;
+}
+.consensus i {
+  font: 400 22px Arial;
+  color: #89898e;
+}
+.consensus b {
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #f2f3f5;
+}

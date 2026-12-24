@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Odyssey · Activity</title>
+  <style>
+    body {
+      font: 15px Arial;
+      margin: 0;
+      background: #e8e8e8;
+      display: grid;
+      place-items: center;
+      height: 100dvh;
+    }
+    main {
+      width: 390px;
+      height: 844px;
+      background: white;
+      position: relative;
+      transform: scale(var(--zoom));
+      border-radius: 28px;
+      overflow: hidden;
+    }
+    div {
+      position: absolute;
+      overflow: hidden;
+    }
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    nav {
+      position: absolute;
+      top: 760px;
+      display: flex;
+    }
+    a {
+      width: 78px;
+      display: grid;
+      justify-items: center;
+      font: bold 11px Arial;
+      color: #191921;
+      text-decoration: none;
+      padding-top: 10px;
+      gap: 8px;
+    }
+    a:nth-child(3) svg {
+      background: #df481c;
+      color: white;
+      border-radius: 100%;
+      padding: 6px;
+      margin: -6px;
+    }
+    [data-to] {
+      cursor: pointer;
+    }
+    main:after {
+      content: "";
+      position: absolute;
+      bottom: 8px;
+      left: 130px;
+      width: 130px;
+      height: 5px;
+      background: #191921;
+      border-radius: 3px;
+    }
+    body {
+      overflow: hidden;
+    }
+    main {
+      position: absolute;
+    }
+  </style>
+  <link rel="stylesheet" href="passport.css" />
+  <link rel="stylesheet" href="mobile.css" />
+  <main></main>
+  <script src="flows.js"></script>
+  <script src="screens.js"></script>
+  <script src="passport.js"></script>
+  <script>
+    const main = document.querySelector("main");
+    function fit() {
+      main.style.setProperty(
+        "--zoom",
+        Math.min(innerWidth / 390, innerHeight / 844, 1),
+      );
+    }
+    function show() {
+      const route = decodeURIComponent(location.hash.slice(1)) || "Activity";
+      document.title = "Odyssey · " + route.split("/")[0];
+      disposeWorld?.();
+      if (!route.startsWith("Rank/")) arena = undefined;
+      if (renderPassport(route)) return;
+      renderMobile(route);
+    }
+    onhashchange = show;
+    onresize = fit;
+    fit();
+  </script>
+  <link rel="stylesheet" href="arena.css" />
+  <script src="ranking.js"></script>
+  <script src="arena.js"></script>
+  <script src="picks.js"></script>
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <link rel="stylesheet" href="world.css" />
+  <script src="vendor/leaflet.js"></script>
+  <script src="world.js"></script>
+  <script src="cities.js"></script>
+  <script src="catalog.js"></script>
+  <link rel="stylesheet" href="activity.css" />
+  <link rel="stylesheet" href="circleRanks.css" />
+  <script src="circleRanks.js"></script>
+  <script src="activity.js"></script>
+  <link rel="stylesheet" href="friends.css" />
+  <script src="friends.js"></script>
+  <link rel="stylesheet" href="library.css" />
+  <script src="library.js"></script>
+  <link rel="stylesheet" href="finish.css" />
+  <script src="finish.js"></script>
+  <link rel="stylesheet" href="photos.css" />
+  <script src="photos.js"></script>
+  <script src="mobile.js"></script>
+  <script>
+    show();
+  </script>
+</html>

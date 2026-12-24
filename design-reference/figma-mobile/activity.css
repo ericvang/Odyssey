@@ -1,0 +1,113 @@
+.mobile:has(.activityHub) {
+  padding: 0;
+  overflow: hidden;
+  animation: none;
+}
+.activityHub {
+  display: grid;
+  height: 100%;
+  grid-template-rows: 66px 47px minmax(0, 1fr);
+}
+.activityHub header {
+  position: static;
+  margin: 0;
+  padding: 8px 18px 0;
+  min-height: 0;
+  border: 0;
+}
+.activityHub h1 {
+  font-size: 31px;
+  letter-spacing: -1.65px;
+  font-weight: 760;
+}
+.activityHub .circleLink {
+  position: relative;
+  color: #171717;
+  min-height: 38px;
+  border-radius: 20px;
+  padding: 0 14px;
+  gap: 7px;
+  background: #f3f4f6;
+  font-size: 14px;
+}
+.circleLink i {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid white;
+  background: var(--orange);
+  border-radius: 50%;
+}
+.activityHub .rail {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 0 19px;
+  border-bottom: 1px solid #e8e8ea;
+}
+.activityHub .rail button {
+  font-size: 14px;
+  letter-spacing: -0.3px;
+  color: #626368;
+  padding: 0;
+  white-space: nowrap;
+}
+.activityHub .rail [aria-selected="true"] {
+  color: #101011;
+  font-weight: 700;
+}
+.rail i {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  background: var(--orange);
+  border-radius: 3px;
+}
+.activityPanel {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 3px 19px 28px;
+  touch-action: pan-y;
+}
+.activityPanel .endNote {
+  text-align: center;
+  display: block;
+  margin: 22px 0;
+}
+.activityPanel .pickLink {
+  max-width: 76px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rail i {
+    transition:
+      transform 0.23s cubic-bezier(0.2, 0.72, 0.22, 1),
+      width 0.2s;
+  }
+  .activityHub .rail button {
+    transition: color 0.2s;
+  }
+}
+.activityPanel .compareToggle {
+  display: flex;
+  width: 100%;
+  background: #f4f5f6;
+  padding: 8px 14px 8px 9px;
+  border-radius: 14px;
+  justify-content: flex-start;
+  margin-top: 12px;
+  gap: 10px;
+}
+.compareToggle img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.compareToggle b {
+  margin-left: auto;
+  font-size: 20px;
+}

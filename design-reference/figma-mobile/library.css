@@ -1,0 +1,70 @@
+.activityPanel .libraryHead,
+.activityPanel .libraryPlace {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.activityPanel .libraryHead {
+  margin: 14px 0 4px;
+}
+.activityPanel .libraryHead h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.activityPanel .libraryHead a {
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.activityPanel a.libraryTrip {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  gap: 15px;
+  border-bottom: 1px solid #eee;
+  padding: 15px 0;
+}
+.libraryTrip img {
+  flex: none;
+  width: 93px;
+  height: 93px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.libraryTrip span {
+  overflow-wrap: anywhere;
+}
+.libraryTrip strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.45px;
+  margin: 5px 0 3px;
+  line-height: 1.2;
+}
+.libraryTrip small:first-child {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.libraryPlace {
+  border-bottom: 1px solid #eee;
+}
+.activityPanel .libraryPlace .row {
+  border: 0;
+}
+.libraryPlace .row b {
+  display: none;
+}
+.libraryPlace button {
+  flex: none;
+  min-width: 44px;
+}
+.activityPanel .emptyLibrary {
+  margin: 50px auto;
+  text-align: center;
+  max-width: 275px;
+}
+.activityPanel .emptyLibrary p {
+  color: var(--secondary);
+  margin-bottom: 24px;
+}

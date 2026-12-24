@@ -1,0 +1,22 @@
+// Scenario fixtures for critique. Each action enters a related prototype screen.
+const studies = {
+ 'Optional interests':['Your interests','What catches your eye?','Pick a starting point for your field guide.','Bookshops|Museums|Parks','Skip','Discover'],
+ 'Friend discovery':['Connections','Find your people','Search an exact username or start exploring on your own.','','Find friends','Friends'],
+ 'Adventure activity':['Friends / Yesterday','Mira completed a harbor walk','Two stops in North Harbor. The shared summary includes venue names only.','Alder Books|Harbor Coffee','View place','Place'],
+ 'Milestone activity':['Friends / Yesterday','Mira discovered her tenth bookshop','A personal milestone shared with friends.','','View permitted profile','Friend profile'],
+ 'Category browsing':['Field guide','Browse by interest','Choose a category to search nearby.','Bookshop|Café|Viewpoint','Search category','Log'],
+ 'Recommendations':['Field guide','A place for the afternoon','Because you saved a bookshop. A demo suggestion from your own collection.','Alder Books','View suggestion','Place'],
+ 'Timeline':['World / Timeline','An afternoon in North Harbor','Demo history · 12 October','14:10 · Alder Books|16:30 · Harbor Coffee','Open city map','World'],
+ 'Territory':['World / Experiment','North Harbor district','One district explored. Only coarse areas appear in this personal view.','Harbor district','Explore map','World'],
+ 'Collections':['Passport / Shelves','Neighborhood shelves','Demo collection · a quiet afternoon','Bookshops|Coffee stops','Browse places','Discover'],
+ 'Favorites':['Passport / Taste','Places you loved','Use your optional reactions to revisit a favorite.','Alder Books','View favorite','Place'],
+ 'Exploration identity':['Passport / Interests','Bookshop regular','Example derived from five bookshop visits across two neighborhoods.','Bookshops · 5 visits|Cafés · 2 visits','Open ledger','Passport'],
+ 'Privacy settings':['Settings / Audience','Choose who sees a visit','Private is the default. Share an individual visit with accepted friends after confirming its place.','','Review a visit','Confirm'],
+ 'Adventure sharing':['Completed walk','Share a summary?','Only selected place names would be included. Route and live position stay private.','Alder Books|Harbor Coffee','Keep private','Passport'],
+ 'Loading':['Place lookup','Finding nearby places…','Your manual search is available while nearby suggestions load.','','Search by name','Log'],
+ 'Partial connectivity':['World / Connection','Showing your saved index','Your ledger is on this device. Fresh suggestions need a connection.','','Open ledger','Passport'],
+ 'Invalid input':['Log / Check entry','Choose a place first','Select a named venue before recording the visit.','','Choose place','Log'],
+ 'API failure':['Places / Service unavailable','Nearby lookup failed','Your saved places are available while lookup recovers.','','Retry nearby','Log'],
+ 'Authentication expired':['Account / Session','Sign in to sync','Pending discoveries stay on this device for the same account.','','Demo sign-in','Username'],
+ 'Synchronization failure':['Visit ledger / Pending','Saved on this device','Cloud confirmation is pending. Retry from Settings after reconnecting.','','Sync controls','Settings'],
+};

@@ -1,0 +1,137 @@
+.race header {
+  display: flex;
+  justify-content: space-between;
+}
+.race h1 {
+  margin: 12px 0 20px;
+  max-width: 310px;
+}
+.mobile .contender {
+  display: block;
+  text-align: left;
+  border: 1px solid #ddd;
+  border-radius: 16px;
+  overflow: hidden;
+  width: 100%;
+  padding: 0;
+  font-size: 17px;
+}
+.contender span {
+  display: block;
+  padding: 10px 14px;
+}
+.contender img {
+  width: 100%;
+  height: 142px;
+  display: block;
+}
+.mobile .contender.chosen,
+.mobile .currentRank {
+  outline: 2px solid var(--orange);
+  outline-offset: 1px;
+  border-radius: 14px;
+}
+.versus {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #151515;
+  color: white;
+  width: 36px;
+  height: 36px;
+  border: 3px solid white;
+  border-radius: 100%;
+  margin: -12px 20px -12px auto;
+  font-size: 11px;
+}
+.reveal {
+  text-align: center;
+  padding: 30px 0 12px;
+}
+.reveal strong {
+  display: block;
+  letter-spacing: -6px;
+  font-size: 86px;
+  line-height: 1.1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .race,
+  .reveal {
+    animation: enterRank 0.22s ease-out;
+  }
+  .contender {
+    transition: transform 0.16s;
+  }
+  .contender.chosen {
+    transform: scale(0.98);
+  }
+  @keyframes enterRank {
+    from {
+      opacity: 0.3;
+      transform: translateY(10px);
+    }
+  }
+}
+.mobile .race header,
+.mobile .rankResult header {
+  min-height: 60px;
+  margin: 0;
+  border-bottom: 0;
+}
+.mobile .race header button,
+.mobile .rankResult header button {
+  font-size: 13px;
+  color: #505256;
+  padding: 0;
+}
+.race progress {
+  display: block;
+  width: 100%;
+  height: 3px;
+  appearance: none;
+  margin: 0 0 14px;
+}
+.race progress::-webkit-progress-bar {
+  background: #ededee;
+  border-radius: 6px;
+}
+.race progress::-webkit-progress-value {
+  background: var(--orange);
+  border-radius: 6px;
+}
+.race footer,
+.rankResult footer {
+  display: flex;
+  gap: 10px;
+}
+.rankResult footer .secondary {
+  margin: 0;
+}
+.rankResult .reveal {
+  padding: 10px 0 16px;
+}
+.rankResult .reveal h2 {
+  margin: 6px 0;
+}
+.rankResult .reveal p {
+  margin: 4px 0;
+  color: var(--secondary);
+  font-size: 14px;
+}
+.rankResult .reveal > small,
+.neighbors > small {
+  font-weight: 600;
+}
+.neighbors > small {
+  border-bottom: 1px solid #eee;
+  padding: 6px 0;
+}
+.mobile .neighbors .row {
+  padding: 10px;
+  min-height: 74px;
+}
+.mobile .neighbors .currentRank {
+  background: #fff6f2;
+  outline-offset: -2px;
+  border: 0;
+}

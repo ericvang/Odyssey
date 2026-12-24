@@ -1,0 +1,111 @@
+.circle .findFriend {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0 13px;
+  background: #f4f4f5;
+  border-radius: 13px;
+  color: #55565a;
+  font-weight: 450;
+}
+.circle .connection,
+.circle .who,
+.circle details footer {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.circle .connection {
+  padding: 11px 0;
+  border-bottom: 1px solid #ededee;
+}
+.circle .who {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+  font-size: 16px;
+  letter-spacing: -0.3px;
+  font-weight: 620;
+}
+.circle .who small {
+  margin-top: 3px;
+  letter-spacing: 0;
+}
+.circle .who img,
+.circle .initials {
+  height: 48px;
+  width: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.circle .initials {
+  display: grid;
+  place-items: center;
+  background: #e7eaf0;
+  color: #3c475a;
+  font-size: 15px;
+}
+.circle .circleAction {
+  padding: 0 16px;
+  border-radius: 24px;
+  background: #f4f4f5;
+  font-size: 13px;
+}
+.circle .solid {
+  background: #181819;
+  color: white;
+}
+.circle .miniJournal {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 5px;
+}
+.circle .miniJournal a {
+  display: block;
+  width: 100%;
+  font-size: 13px;
+  letter-spacing: -0.23px;
+  line-height: 1.2;
+}
+.circle .miniJournal img {
+  display: block;
+  width: 100%;
+  height: 119px;
+  border-radius: 12px;
+  margin-bottom: 9px;
+}
+.circle details {
+  padding: 14px 0;
+  border-bottom: 1px solid #ededee;
+}
+.circle details summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-weight: 600;
+}
+.circle summary::-webkit-details-marker {
+  display: none;
+}
+.circle summary::after {
+  content: "+";
+  color: #626366;
+  font-size: 20px;
+}
+.circle details[open] summary::after {
+  content: "−";
+}
+.circle details footer {
+  justify-content: space-between;
+}
+.circle .row {
+  padding: 10px 0;
+}
+.circle .row span {
+  font-size: 15px;
+}
+.circle p {
+  color: #55565a;
+}
