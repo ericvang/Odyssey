@@ -304,7 +304,9 @@ function locationPage(k) {
       [
         [saved ? "Saved ✓" : "Save place", "!save:" + k],
         ["Map", "World/" + k],
-        ["Add to Odyssey", "!add:" + k],
+        app.draft.includes(k) || app.draft.length >= 3
+          ? ["View draft", "Compose"]
+          : ["Add to Odyssey", "!add:" + k],
       ],
       saved ? 0 : -1,
     ) +
@@ -686,7 +688,7 @@ function renderMobile(route) {
     Duel: () =>
       duelPage(arg, route.endsWith("/Activity") ? "Activity" : "Picks"),
     Plan: () =>
-      header("Your destination", "Discover") +
+      header("Your destination", placeLink(k)) +
       hero(k) +
       placeRow(k, placeLink(k), streets[k]) +
       (app.walk
@@ -836,7 +838,11 @@ function renderMobile(route) {
         "!saveWalk",
       ),
     Receipt: () =>
-      header("Visit recorded", "Activity", "Done") +
+      header(
+        "Visit recorded",
+        app.walk ? (app.walk.paused ? "Paused" : "Active") : "Log",
+        "Done",
+      ) +
       quickPhoto(k) +
       "<h2>" +
       titleOf(k) +
@@ -851,9 +857,9 @@ function renderMobile(route) {
         "Rating/" + k + "/Receipt",
       ) +
       (app.walk
-        ? primary("Continue walk", app.walk.paused ? "Paused" : "Active")
-        : "") +
-      primary("See my map", "World/" + k),
+        ? primary("Continue walk", app.walk.paused ? "Paused" : "Active") +
+          jump("See my map", "World/" + k, "secondary")
+        : primary("See my map", "World/" + k)),
     Settings: settingsView,
     Identity: interestSummary,
     Welcome: startView,
@@ -1138,8 +1144,6 @@ function renderMobile(route) {
               app.draft.map((x) => [x, app.notes[x] || {}]),
             ),
             friends: app.audience === "Friends",
-            x: 30 + (id % 4) * 15,
-            y: 20 + (id % 3) * 18,
             when: Date.now(),
           });
           app.title = "";
@@ -1206,7 +1210,16 @@ function renderMobile(route) {
     }
     save();
     if (next === route && updateActivity) updateActivity();
-    else if (next === route) renderMobile(route);
-    else location.hash = next;
+    else if (next === route) {
+      renderMobile(route);
+      bindReturn(route);
+    } else {
+      if (
+        ["log", "place", "walkDraft"].includes(cmd) &&
+        !(app.walk && cmd === "log")
+      )
+        enterDetail(next);
+      location.hash = next;
+    }
   };
 }
