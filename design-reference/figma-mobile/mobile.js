@@ -65,11 +65,12 @@ const streets = {
   vinyl: "Kite Alley",
   press: "Museum Row",
 };
+const allKeys=extendCatalog()
 function suggestions() {
   if (app.theme === "Local") return localPicks;
   return categories[app.theme] || ["cups", "books", "coast", "gallery"];
 }
-const types = (k) =>
+const types = (k) => locations[k]?.type ||
   Object.keys(categories).find((c) => categories[c].includes(k));
 const titleOf = (k) => venues[k][0];
 const placeLink = (k) => "Place/" + k;
@@ -327,6 +328,8 @@ function discover() {
   );
 }
 function locationPage(k) {
+ if(locations[k].type)return header(types(k),"World/"+k,"Map")+hero(k)+"<h2>"+titleOf(k)+"</h2><p>"+streets[k]+"</p>"+placeRow(k,"Rating/"+k,goals[app.ratings[k]]||"Rate this place")+action(app.saved.includes(k)?"Saved ✓":"Want to Go","save:"+k,"secondary")+primary("Log a private visit","!log:"+k)
+
   const saved = app.saved.includes(k);
   const count = app.visits.filter((v) => v.place === k).length;
   return (
@@ -383,7 +386,7 @@ function visitRows(list, log) {
           log ? "!log:" + k : placeLink(k),
           types(k) +
             " · " +
-            (log ? "Log privately" : goals[app.ratings[k]] || "North Harbor"),
+            (log ? "Log privately" : goals[app.ratings[k]] || locations[k].area),
         ),
       )
       .join("") || "<p>No places found. Try another name.</p>"
@@ -440,8 +443,7 @@ function logPage(search) {
         "<section><h2>" +
         titleOf(first) +
         "</h2><small>" +
-        streets[first] +
-        " · North Harbor</small><small>" +
+        streets[first] + (locations[first].type?"":" · North Harbor")+"</small><small>" +
         types(first) +
         "</small></section></section>" +
         primary("Log " + titleOf(first) + " privately", "!log:" + first)) +
@@ -541,7 +543,7 @@ function archive(route) {
     return (
       header("Worth the trip", "Collections") +
       visitRows(
-        keys.filter((k) => app.ratings[k] === 3),
+        allKeys.filter((k) => app.ratings[k] === 3),
         false,
       )
     );
@@ -800,7 +802,7 @@ function clue(reveal, second) {
 }
 function renderMobile(route) {
   const [r, arg] = route.split("/");
-  const k = keys.includes(arg)
+  const k = allKeys.includes(arg)
     ? arg
     : {
         Bookshop: "books",
@@ -1067,7 +1069,7 @@ function renderMobile(route) {
     const value = e.target.value;
     if (e.target.id === "lookup")
       document.querySelector("#matches").innerHTML = visitRows(
-        keys.filter((x) =>
+        allKeys.filter((x) =>
           (
             titleOf(x) +
             " " +

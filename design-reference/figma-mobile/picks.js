@@ -1,6 +1,6 @@
 // Keep explicit revisit choices independent of the recommendation scale.
 function revisitOrder() {
-  const rated = keys.filter((k) => Number.isInteger(app.ratings[k]));
+  const rated = allKeys.filter((k) => Number.isInteger(app.ratings[k]));
   const order = (app.order || []).filter((k) => rated.includes(k));
   for (const k of rated.sort((a, b) => app.ratings[b] - app.ratings[a])) {
     if (order.includes(k)) continue;

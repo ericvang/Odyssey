@@ -67,7 +67,7 @@ const clean = (value) =>
         c
       ],
   );
-const picture = (key, cls = "") =>
+const picture = (key, cls = "") => locations[key]?.type ? destinationImage(key,cls):
   '<img class="' +
   cls +
   '" src="' +
