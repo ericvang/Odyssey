@@ -169,7 +169,7 @@ function vote(section, control, choice, route) {
       const reopened = choice === "undo" && current.low > current.high;
       if (arena.low > arena.high || reopened) {
         commitArena(reopened || choice === "skip");
-        localStorage.setItem(modelKey, JSON.stringify(app));
+        persistMobile();
       }
       renderMobile(route);
     },

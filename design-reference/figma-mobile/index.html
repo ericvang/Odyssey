@@ -72,12 +72,26 @@
     main {
       position: absolute;
     }
+    #storageWarning {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 16px;
+      background: #222;
+      color: white;
+      border-radius: 12px;
+      z-index: 9999;
+      width: min(310px, 80vw);
+      font: 14px/1.4 system-ui;
+    }
   </style>
   <link rel="stylesheet" href="passport.css" />
   <link rel="stylesheet" href="mobile.css" />
   <main></main>
   <script src="flows.js"></script>
   <script src="screens.js"></script>
+  <script src="storage.js"></script>
   <script src="passport.js"></script>
   <script>
     const main = document.querySelector("main");
@@ -130,5 +144,6 @@
   <script src="mobile.js"></script>
   <script>
     show();
+    migratePictures();
   </script>
 </html>

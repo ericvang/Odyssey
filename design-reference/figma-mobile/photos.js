@@ -44,7 +44,7 @@ async function readPhoto(file) {
     c.width = Math.max(1, Math.round(bmp.width * scale));
     c.height = Math.max(1, Math.round(bmp.height * scale));
     c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-    return c.toDataURL("image/jpeg", 0.77);
+    return storeCanvas(c, 0.77);
   } finally {
     bmp.close();
   }
@@ -64,25 +64,29 @@ function bindPhotos(section, save) {
         : file
           ? await readPhoto(file)
           : null;
-      if (!box.isConnected) return;
+      if (!box.isConnected) return discardUnused(url);
       const record = draft ? (app.notes[key] ??= {}) : (app.placePhotos ??= {});
       const prop = draft ? "photo" : key;
       const before = record[prop];
       if (url) record[prop] = url;
       else delete record[prop];
       try {
-        save();
+        if (!save()) throw Error("Save failed");
       } catch (error) {
         if (before) record[prop] = before;
         else delete record[prop];
+        discardUnused(url);
         throw error;
       }
+      discardUnused(before);
       box.outerHTML = quickPhoto(key, draft, box.classList.contains("compact"));
     } catch (error) {
       status.textContent =
         error.name === "QuotaExceededError"
           ? "Storage full. Remove a photo and retry."
-          : "Couldn’t open photo. Try a JPEG.";
+          : error.message === "Save failed"
+            ? "Photo not saved."
+            : "Couldn’t open photo. Try a JPEG.";
       input.value = "";
       input.disabled = false;
     }

@@ -1,5 +1,5 @@
 const modelKey = "odyssey.mobile.v2";
-const app = JSON.parse(localStorage.getItem(modelKey) || "null") || {
+const app = readRecord(modelKey, {
   visits: ["cups", "books", "coast", "books"].map((place, i) => ({
     place,
     time: Date.now() - 86400000 * [1, 2, 3, 32][i],
@@ -12,7 +12,7 @@ const app = JSON.parse(localStorage.getItem(modelKey) || "null") || {
   minutes: 45,
   theme: "All",
   audience: "Only me",
-};
+});
 const keys = Object.keys(venues);
 const images = [
   "cups",
@@ -920,9 +920,7 @@ function renderMobile(route) {
   }
   for (const option of section.querySelectorAll(".interests button"))
     option.setAttribute("aria-pressed", option.classList.contains("chosen"));
-  function save() {
-    localStorage.setItem(modelKey, JSON.stringify(app));
-  }
+  const save = persistMobile;
   bindPhotos(section, save);
   bindChooser(section);
   section.onchange = (e) => {
@@ -945,15 +943,17 @@ function renderMobile(route) {
         );
       return;
     }
-    if (e.target.id === "tripName") app.title = value;
-    if (e.target.dataset.caption)
-      (app.notes[e.target.dataset.caption] ??= {}).caption = value;
-    if (e.target.id === "caption") (app.notes[k] ??= {}).caption = value;
     if (e.target.id === "audience") {
       app.audience = value;
-      renderMobile(route);
+      if (save()) renderMobile(route);
+      return;
     }
-    save();
+    if (e.target.id === "tripName") app.title = value;
+    else if (e.target.dataset.caption)
+      (app.notes[e.target.dataset.caption] ??= {}).caption = value;
+    else if (e.target.id === "caption") (app.notes[k] ??= {}).caption = value;
+    else return;
+    scheduleMobile();
   };
   if (r === "Search" && pendingQuery) {
     const input = section.querySelector("#lookup");
@@ -966,6 +966,7 @@ function renderMobile(route) {
     if (!control) return;
     const [cmd, v, n] = control.dataset.do.split(":");
     let next = route;
+    const obsoletePhotos = [];
     switch (cmd) {
       case "vote":
         return vote(section, control, v, route);
@@ -996,11 +997,7 @@ function renderMobile(route) {
         next = "History";
         break;
       case "reset":
-        localStorage.removeItem(passportKey);
-        localStorage.removeItem(modelKey);
-        location.replace("#Welcome");
-        location.reload();
-        return;
+        return resetRecords();
       case "account": {
         const name = section.querySelector("#displayName"),
           handle = section.querySelector("#handle");
@@ -1012,7 +1009,7 @@ function renderMobile(route) {
         }
         personal.name = name.value.trim();
         personal.handle = handle.value;
-        savePersonal();
+        if (!writeRecord(passportKey, personal)) return;
         next = "Interests";
         break;
       }
@@ -1148,6 +1145,8 @@ function renderMobile(route) {
           });
           app.title = "";
           app.draft = [];
+          for (const note of Object.values(app.notes))
+            if (note.photo) obsoletePhotos.push(note.photo);
           app.notes = {};
           app.audience = "Only me";
           next = "Passport/Outing/" + id;
@@ -1208,7 +1207,11 @@ function renderMobile(route) {
         next = "Compose";
         break;
     }
-    save();
+    if (!save()) {
+      section.inert = false;
+      return;
+    }
+    obsoletePhotos.forEach(discardUnused);
     if (next === route && updateActivity) updateActivity();
     else if (next === route) {
       renderMobile(route);

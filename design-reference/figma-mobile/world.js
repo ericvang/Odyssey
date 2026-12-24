@@ -399,7 +399,7 @@ function mountWorld(mode, target) {
       app.saved = app.saved.includes(k)
         ? app.saved.filter((x) => x !== k)
         : [k, ...app.saved];
-      localStorage.setItem(modelKey, JSON.stringify(app));
+      persistMobile();
       load();
     }
   };

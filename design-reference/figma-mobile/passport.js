@@ -1,11 +1,11 @@
 const passportKey = "odyssey.passport.v1";
-const personal = JSON.parse(localStorage.getItem(passportKey) || "null") || {
+const personal = readRecord(passportKey, {
   name: "Alex Rivera",
   bio: "Walking the long way home. Always looking for a good bookstore and a window seat.",
   avatar: "alex",
   edits: {},
   messages: [],
-};
+});
 const venues = {
   thrift: [
     "Second Stitch",
@@ -68,19 +68,21 @@ const clean = (value) =>
       ],
   );
 const picture = (key, cls = "") =>
-  locations[key]?.type
-    ? destinationImage(key, cls)
-    : '<img class="' +
-      cls +
-      '" src="' +
-      (key.startsWith("data:image/jpeg;base64,")
-        ? clean(key)
-        : "../photos/" +
-          ({ swap: "thrift", press: "gallery" }[key] || key) +
-          ".jpg") +
-      '" alt="' +
-      (venues[key]?.[0] || "Portrait") +
-      '">';
+  /^photo:[0-9a-f-]+$/.test(key)
+    ? '<img class="' + cls + '" data-media="' + key + '" alt="Your photo">'
+    : locations[key]?.type
+      ? destinationImage(key, cls)
+      : '<img class="' +
+        cls +
+        '" src="' +
+        (key.startsWith("data:image/jpeg;base64,")
+          ? clean(key)
+          : "../photos/" +
+            ({ swap: "thrift", press: "gallery" }[key] || key) +
+            ".jpg") +
+        '" alt="' +
+        (venues[key]?.[0] || "Portrait") +
+        '">';
 const action = (text, key, cls = "") =>
   '<button type="button" class="' +
   cls +
@@ -154,7 +156,8 @@ function journal(visible) {
   );
 }
 function savePersonal() {
-  localStorage.setItem(passportKey, JSON.stringify(personal));
+  if (!writeRecord(passportKey, personal))
+    throw Error("Unable to save Passport");
 }
 function renderPassport(route) {
   const [mode, screen = "Grid", index, context] = route.split("/");
@@ -485,11 +488,12 @@ function renderPassport(route) {
               256,
             );
           bitmap.close();
-          personal.avatar = canvas.toDataURL("image/jpeg", 0.82);
+          personal.avatar = await storeCanvas(canvas, 0.82);
         }
         personal.name = name;
         personal.bio = data.get("bio").trim();
         savePersonal();
+        discardUnused(JSON.parse(previous).avatar);
         go("Grid");
       } else if (form.id === "editTrip" && owner && outing) {
         personal.edits[index] = {
