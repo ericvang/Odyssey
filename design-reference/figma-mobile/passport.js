@@ -100,7 +100,7 @@ const baseMap =
     .split('<path d="M62 154')[0]
     .replace(
       /aria-label="[^"]*"/,
-      'aria-label="Illustrated outing locations"',
+      'aria-label="Illustrated Odyssey locations"',
     ) + "</svg>";
 const dates = [
   "Dec 21",
@@ -386,7 +386,7 @@ function renderPassport(route) {
       map +
       '">Map</button><span class="count">' +
       visible.length +
-      " outings</span></section>" +
+      " Odysseys</span></section>" +
       (map
         ? '<section class="mapview">' +
           baseMap +

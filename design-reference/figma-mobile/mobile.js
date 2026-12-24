@@ -6,7 +6,7 @@ const app = JSON.parse(localStorage.getItem(modelKey) || "null") || {
   })),
   saved: [],
   ratings: { books: 3, cups: 2 },
-  draft: ["cups", "books", "coast"],
+  draft: [],
   notes: {},
   shared: [],
   minutes: 45,
@@ -138,14 +138,60 @@ const points = [
   [81, 77],
   [11, 15],
 ];
+function walkingPath(coords) {
+  if (coords.length < 2) return "";
+  const route = coords
+    .flatMap(([x, y], i) => {
+      if (!i) return [[x, y]];
+      const [a, b] = coords[i - 1];
+      const mid = (a + x) / 2;
+      return [
+        [mid, b - 2],
+        [mid + 2, y + 3],
+        [x, y],
+      ];
+    })
+    .map(([x, y]) => [x * 3.6, y * 2].join(","))
+    .join(" ");
+  return [7, 4]
+    .map(
+      (width) =>
+        `<polyline points="${route}" fill="none" stroke="${width === 7 ? "white" : "#e54c19"}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`,
+    )
+    .join("");
+}
+function pathPreview(
+  items = pathKeys,
+  target = "Route",
+  title = "Explore the walk",
+) {
+  const coords = items.map((k) => points[keys.indexOf(k)]);
+  const dots = coords
+    .map(
+      ([x, y], i) =>
+        `<circle cx="${x * 3.6}" cy="${y * 2}" r="12" fill="${i === 0 ? "#e54c19" : "#161616"}" stroke="white" stroke-width="3"/>`,
+    )
+    .join("");
+  const map = baseMap.replace("</svg>", walkingPath(coords) + dots + "</svg>");
+  const ends = [items[0], items.at(-1)]
+    .filter((k, i) => !i || items.length > 1)
+    .map(titleOf)
+    .join(" → ");
+  return jump(
+    '<span class="pathThumb">' +
+      map +
+      "</span><span><strong>" +
+      clean(title) +
+      "</strong><small>" +
+      clean(ends) +
+      "</small></span><b>›</b>",
+    target,
+    "pathPreview",
+  );
+}
 function atlas(items, link = true, active = "", big = false) {
   const coords = items.map((k) => points[keys.indexOf(k)]);
-  const line =
-    link && coords.length > 1
-      ? '<polyline points="' +
-        coords.map(([x, y]) => x * 3.6 + "," + y * 2).join(" ") +
-        '" fill="none" stroke="#e54c19" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
-      : "";
+  const line = link ? walkingPath(coords) : "";
   const svg = baseMap
     .replace("</svg>", line + "</svg>")
     .replace("viewBox=", 'preserveAspectRatio="none" viewBox=')
@@ -189,14 +235,7 @@ function collage(items) {
 function shareFeed() {
   return app.shared
     .filter((j) => !(personal.edits[j.id]?.private ?? !j.friends))
-    .map((j) =>
-      row(
-        j.title,
-        j.photos.length + " stops · Shared with friends",
-        "Passport/Outing/" + j.id,
-        j.photos[0],
-      ),
-    )
+    .map((j) => pathPreview(j.photos, "Passport/Outing/" + j.id, j.title))
     .join("");
 }
 function activity() {
@@ -204,14 +243,14 @@ function activity() {
     header("Odyssey", "Friends", "Friends") +
     segment([
       ["Following", "Activity"],
-      ["My outings", "Passport"],
+      ["My Odysseys", "Passport"],
       ["Saved", "Saved"],
     ]) +
     shareFeed() +
     (app.blocked || app.removed
       ? row(
           "Find your people",
-          "Add a friend to see their outings",
+          "Add a friend to see their Odysseys",
           "People search",
         )
       : row(
@@ -230,24 +269,19 @@ function activity() {
         collage(pathKeys) +
         '<section class="walkActions">' +
         action(
-          app.liked ? "♥ Appreciated" : "♡ Appreciate",
+          app.liked ? "Appreciated ✓" : "Appreciate",
           "like",
           app.liked ? "chosen" : "",
         ) +
         action(
-          app.routeSaved ? "✓ Saved" : "＋ Save walk",
+          app.routeSaved ? "Saved ✓" : "Save Odyssey",
           "saveWalk",
           app.routeSaved ? "chosen" : "",
         ) +
         jump("Message ↗", "Profile/Chat/0/cups") +
         "</section>" +
         "<p>That little field guide came in handy on the ridge. We even spotted a heron.</p>" +
-        row(
-          "Explore the walk",
-          "Harbor Coffee to Fern Lookout",
-          "Route",
-          "coast",
-        )) +
+        pathPreview()) +
     "<small>You’re caught up · Local prototype</small>"
   );
 }
@@ -262,7 +296,7 @@ function discover() {
       .join("") +
     "</section>" +
     (app.theme === "Local"
-      ? "<h2>Around the neighborhood</h2><small>North Harbor · Sample local picks</small>" +
+      ? "<h2>Around the neighborhood</h2><small>North Harbor · Neighborhood picks</small>" +
         localPicks
           .map((k) => row(titleOf(k), venues[k][1], placeLink(k), k))
           .join("") +
@@ -271,14 +305,14 @@ function discover() {
     (app.walk
       ? row(
           "Continue your walk",
-          "Return to the active outing",
+          "Return to the active Odyssey",
           app.walk.paused ? "Paused" : "Active",
           "lake",
         )
       : "") +
     hero(app.theme === "All" ? "lake" : matches[0], "Mystery") +
     row("Mystery walk", "Start with a clue · Reveal when ready", "Mystery") +
-    row("Plan an outing", "Choose time and interests", "Adventure") +
+    row("Plan an Odyssey", "Choose time and interests", "Adventure") +
     (app.theme === "Local" ? "" : "<h2>Within walking distance</h2>") +
     (app.theme === "Local" ? [] : matches)
       .map((k) =>
@@ -430,7 +464,7 @@ function rating(k, shared) {
   const value = shared ? app.notes[k]?.rating : app.ratings[k];
   return (
     header("Your take", shared ? "Memory/" + k : placeLink(k), "Done") +
-    placeRow(k, placeLink(k), shared ? "Shown in this outing" : "Only you") +
+    placeRow(k, placeLink(k), shared ? "Shown in this Odyssey" : "Only you") +
     "<h2>How far would you go back?</h2><p>What would you tell a friend with a free afternoon?</p>" +
     goals
       .map((g, i) =>
@@ -494,7 +528,7 @@ function archive(route) {
     return (
       header("Saved", "World", "Map") +
       (app.routeSaved
-        ? row("Coffee to the coast", "Mira’s walk · 3 stops", "Route", "coast")
+        ? pathPreview(pathKeys, "Route", "Coffee to the coast")
         : "") +
       (app.saved.length
         ? visitRows(app.saved, false)
@@ -535,20 +569,29 @@ function archive(route) {
     jump("Manage visit history", "Privacy", "secondary")
   );
 }
+function odysseyTitle() {
+  const stops = app.draft.map(titleOf);
+  return (
+    app.title?.trim() ||
+    (stops.length > 1
+      ? stops[0] + " to " + stops.at(-1)
+      : stops[0] || "My Odyssey")
+  );
+}
 function editor(preview) {
   return (
     header(
-      preview ? "Review outing" : "New Odyssey",
+      preview ? "Review Odyssey" : "New Odyssey",
       preview ? "Compose" : "Log",
       preview ? "Edit" : "Close",
     ) +
     (preview
       ? "<h2>" +
-        clean(app.title || "Harbor with friends") +
+        clean(odysseyTitle()) +
         "</h2><small>Only your selected photos, notes and recommendations are included. The route is illustrative.</small>"
-      : '<label>Outing title<input id="tripName" maxlength="50" value="' +
+      : '<label>Odyssey title<input id="tripName" maxlength="50" value="' +
         clean(app.title || "") +
-        '" placeholder="Harbor with friends"></label>') +
+        '" placeholder="Name your Odyssey"></label>') +
     (app.draft.length ? atlas(app.draft) : "<p>Select your first stop.</p>") +
     app.draft
       .map((k, i) => {
@@ -584,17 +627,17 @@ function editor(preview) {
           .join("") +
         "</select></label>" +
         primary(
-          app.audience === "Friends" ? "Share with friends" : "Save privately",
+          app.audience === "Friends" ? "Share Odyssey" : "Save Odyssey",
           "!publish",
         )
-      : (app.draft.length < 3
+      : (app.draft.length ? primary("Review Odyssey", "Preview") : "") +
+        (app.draft.length < 3
           ? "<h2>Add a stop</h2>" +
             keys
               .filter((k) => !app.draft.includes(k))
-              .map((k) => placeRow(k, "!add:" + k, "Add to outing"))
+              .map((k) => placeRow(k, "!add:" + k, "Add to Odyssey"))
               .join("")
-          : "") +
-        (app.draft.length ? primary("Preview outing", "Preview") : ""))
+          : ""))
   );
 }
 function memory(k) {
@@ -787,7 +830,7 @@ function renderMobile(route) {
         ? row("Manage connections", "Mira is no longer connected", "Trust")
         : row(
             "Mira Chen",
-            "View Passport · 9 outings",
+            "View Passport · " + journeys.length + " Odysseys",
             "Profile",
             "mira",
             "person",
@@ -808,7 +851,7 @@ function renderMobile(route) {
       ) +
       row(
         app.removed ? "Reconnect in demo" : "Remove friendship",
-        "Shared outings are for friends only",
+        "Shared Odysseys are for friends only",
         "!disconnect",
       ) +
       row("Report profile", "Simulate a private report", "Report"),
@@ -816,7 +859,7 @@ function renderMobile(route) {
       header("Privacy", "Settings") +
       "<h2>Private by default</h2><p>Quick logs appear only in your history. Change who sees an Odyssey from its Edit menu.</p>" +
       jump("View my Passport as a friend", "Visitor", "secondary") +
-      "<h2>Manage my outings</h2>" +
+      "<h2>Manage my Odysseys</h2>" +
       app.shared
         .map((j) =>
           row(
@@ -842,12 +885,12 @@ function renderMobile(route) {
         ? hero(app.visits.at(-1).place) +
           "<h2>" +
           titleOf(app.visits.at(-1).place) +
-          "</h2><p>This removes the latest visit from the local history. Your other visits and outing photos stay in Passport.</p>" +
+          "</h2><p>This removes the latest visit from the local history. Your other visits and Odyssey photos stay in Passport.</p>" +
           primary("Delete this visit", "!deleteVisit")
         : "<p>No visits to remove.</p>"),
     "Delete account": () =>
       header("Reset demo", "Settings", "Cancel") +
-      "<h2>Clear your local changes?</h2><p>Your edits, messages, photos and visit changes in this prototype will be erased. The original sample outings will return.</p>" +
+      "<h2>Clear your local changes?</h2><p>Your edits, messages, photos and visit changes in this prototype will be erased. The original sample Odysseys will return.</p>" +
       primary("Reset this demo", "!reset"),
     Account: () =>
       header("Create profile", "Welcome") +
@@ -889,7 +932,7 @@ function renderMobile(route) {
     Reveal: () => clue(true, false),
     Published: () =>
       app.shared.length
-        ? header("Saved outing", "Passport") +
+        ? header("Saved Odyssey", "Passport") +
           row(
             app.shared[0].title,
             "Open in Passport",
@@ -904,7 +947,7 @@ function renderMobile(route) {
       metrics([
         [app.visits.length, "Visits"],
         [new Set(app.visits.map((v) => v.place)).size, "Places"],
-        [app.shared.length, "New outings"],
+        [app.shared.length, "New Odysseys"],
       ]) +
       row("Your history", "Revisit the places you logged", "History") +
       primary("View your map", "World"),
@@ -943,7 +986,10 @@ function renderMobile(route) {
           placeRow(x, placeLink(x), "Stop " + (i + 1) + " · " + types(x)),
         )
         .join("") +
-      primary(app.routeSaved ? "Remove saved walk" : "Save walk", "!saveWalk"),
+      primary(
+        app.routeSaved ? "Remove from saved" : "Save Odyssey",
+        "!saveWalk",
+      ),
     Receipt: () =>
       header("Visit recorded", "Activity", "Done") +
       hero(k) +
@@ -951,7 +997,9 @@ function renderMobile(route) {
       titleOf(k) +
       "</h2><p>Only you · " +
       app.visits.filter((v) => v.place === k).length +
-      " visits</p>" +
+      (app.visits.filter((v) => v.place === k).length === 1
+        ? " visit</p>"
+        : " visits</p>") +
       row(
         "How far would you go back?",
         goals[app.ratings[k]] || "Optional private recommendation",
@@ -1184,7 +1232,7 @@ function renderMobile(route) {
           const id = 9 + app.shared.length;
           app.shared.unshift({
             id,
-            title: app.title?.trim() || "Harbor with friends",
+            title: odysseyTitle(),
             photos: [...app.draft],
             notes: Object.fromEntries(
               app.draft.map((x) => [x, app.notes[x] || {}]),

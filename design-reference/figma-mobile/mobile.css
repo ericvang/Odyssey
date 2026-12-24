@@ -391,3 +391,48 @@ main nav .current {
 .mobile .logFocus h2 {
   margin: 0 0 8px;
 }
+.mobile .pathPreview {
+  display: grid;
+  grid-template-columns: 116px 1fr 12px;
+  width: 100%;
+  gap: 12px;
+  padding: 10px 0 15px;
+  border-bottom: 1px solid #ececec;
+  margin-bottom: 12px;
+}
+.pathThumb {
+  display: block;
+  overflow: hidden;
+  border-radius: 9px;
+}
+.pathThumb svg {
+  display: block;
+  width: 100%;
+}
+.pathPreview strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.pathPreview small {
+  margin-top: 4px;
+}
+.pathPreview b {
+  font-size: 20px;
+  color: #656565;
+}
+.mobile .walkActions > * {
+  font-size: 12px;
+  min-width: 0;
+}
+.mobile:has(.walkActions) .collage {
+  grid-template-rows: 101px 101px;
+}
+.mobile:has(.walkActions) .person + h2 {
+  margin-top: 12px;
+}
+.mobile:has(.walkActions) .metrics {
+  margin: 10px 0 12px;
+}
+.mobile .walkActions + p {
+  margin: 8px 0 4px;
+}
