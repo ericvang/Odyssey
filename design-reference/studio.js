@@ -1,13 +1,14 @@
 'use strict';
 const directions = [
+ ['Activity first','modern','Choose an interest or try a mystery outing.','#faf9f6','#202628','#973e43','Discover'],
  ['Editorial Explorer','editor','A place opens the issue. Follow its story into the atlas.','#fbf3df','#45392e','#86401e','Discover'],
  ['Modern Cartographer','cart','Choose a point in the atlas. The place index stays within reach.','#edf0e3','#263f37','#315d4d','World'],
  ['Social Activity','social','Read one friend’s dispatch, save the place, then head outside.','#fffaf3','#282c31','#883e34','Activity'],
  ['Digital Passport','passport','File a visit on a dated page. Watch a personal geography emerge.','#f6f2e8','#202d29','#90452e','Passport'],
  ['Quiet Futurism','quiet','Consider a single nearby place, then reveal context as needed.','#ecf1eb','#223630','#345c50','Focus']
 ];
-const places=['Alder Books','Fern Observatory','Harbor Coffee'];
-const kinds=['Bookshop','Viewpoint','Café'];
+const places=['Alder Books','Fern Observatory','Harbor Coffee','Quay Print House','Marsh Boardwalk','Square Espresso'];
+const kinds=['Bookshop','Viewpoint','Café','Gallery','Nature walk','Café'];
 const initial={visits:[],saved:[],liked:false,friend:true,blocked:false,visibility:'Only me',user:'Explorer'};
 let db; try{db=JSON.parse(localStorage.odysseyStudy||'null')||structuredClone(initial)}catch{db=structuredClone(initial)}
 let page='Discover', selected=0, direction=0, query='',filter='All',phase='Setup',receipt='',reaction='',back='Passport',zoom='City';
@@ -23,7 +24,7 @@ function render(){
  const d=directions[direction],article=document.querySelector('article');article.className=d[1];
  ['--paper','--ink','--accent'].forEach((v,i)=>article.style.setProperty(v,d[i+3]));
  $('rationale').textContent=d[2];$('swatches').innerHTML=d.slice(3,6).map(c=>'<i style="background:'+c+'"></i>').join('');
- const navs=direction===0?['Discover','Activity','Log','World','Passport']:direction===1?['World','Log','Activity','Passport']:direction===2?['Activity','Log','World','Passport']:direction===4?['Focus','Log','World','Passport']:['World','Activity','Log','Passport'];
+ const navs=direction===0?['Discover','Log','World','Passport']:direction===1?['Discover','Activity','Log','World','Passport']:direction===2?['World','Log','Activity','Passport']:direction===3?['Activity','Log','World','Passport']:direction===5?['Focus','Log','World','Passport']:['World','Activity','Log','Passport'];
  $('rail').innerHTML=navs.map(n=>'<button aria-current="'+(page===n)+'" class="'+(n==='Log'?'log':'')+'" data-page="'+n+'">'+n+'</button>').join('');
  const visited=[...new Set(db.visits.map(v=>v.i))], condition=$('condition').value;
  let html='';
@@ -36,9 +37,10 @@ function render(){
  case 'Welcome':html=heading('Odyssey','Keep a record of somewhere.')+go('Create a demo account','Username')+go('Demo sign-in','Username');break;
  case 'Username':html=heading('Your passport','Choose a name')+'<input id="username" maxlength="24" aria-label="Display name" placeholder="Explorer">'+btn('Continue','name','action');break;
  case 'Permission':html=heading('Nearby suggestions','Find the right place')+'<p>Use location while logging to suggest nearby places. You can also search by name.</p>'+btn('Try nearby suggestions','allow','action')+btn('Use manual search','deny');break;
- case 'Passport':html=heading('Personal archive',esc(db.user)+'’s passport')+'<div class="stamp">North Harbor<strong>'+visited.length+'</strong>distinct places</div><h3>Visit ledger</h3>'+(db.visits.length?db.visits.slice().reverse().map(v=>btn(places[v.i]+'<br><small>'+new Date(v.t).toLocaleDateString()+' · '+v.visibility+' · '+v.status+'</small>','place'+v.i,'row')).join(''):'<p>Your first confirmed place will appear here.</p>')+go('Saved destinations','Saved')+go('Friends','Friends');break;
- case 'World':{const ids=filter==='Nearby'?[0,1,2]:filter==='Saved'?db.saved:visited;html=heading('Personal atlas',zoom==='City'?'North Harbor':zoom)+'<label>Map scale<select id="zoom">'+['World','Region','City'].map(x=>'<option '+(x===zoom?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+map(zoom==='City'?ids:[])+(zoom!=='City'?btn('North Harbor · '+ids.length+' places','zoomCity','row'):'')+['Visited','Saved','Nearby'].map(x=>btn((x===(filter==='All'?'Visited':filter)?'✓ ':'')+x,'filter'+x)).join('')+(ids.length?list(ids):'<p>No places in this layer yet.</p>')+go('Explore nearby','Discover');break}
+ case 'Passport':html=heading('Personal archive',esc(db.user)+'’s passport')+'<div class="stamp">North Harbor<strong>'+visited.length+'</strong>distinct places</div><h3>Visit ledger</h3>'+(db.visits.length?db.visits.slice().reverse().map(v=>btn(places[v.i]+'<br><small>'+new Date(v.t).toLocaleDateString()+' · '+v.visibility+' · '+v.status+'</small>','place'+v.i,'row')).join(''):'<p>Your first confirmed place will appear here.</p>')+go('Saved destinations','Saved')+go('Friends’ activity','Activity')+go('Friends','Friends');break;
+ case 'World':{const ids=filter==='Nearby'?places.map((_,i)=>i):filter==='Saved'?db.saved:visited;html=heading('Personal atlas',zoom==='City'?'North Harbor':zoom)+'<label>Map scale<select id="zoom">'+['World','Region','City'].map(x=>'<option '+(x===zoom?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+map(zoom==='City'?ids:[])+(zoom!=='City'?btn('North Harbor · '+ids.length+' places','zoomCity','row'):'')+['Visited','Saved','Nearby'].map(x=>btn((x===(filter==='All'?'Visited':filter)?'✓ ':'')+x,'filter'+x)).join('')+(ids.length?list(ids):'<p>No places in this layer yet.</p>')+go('Explore nearby','Discover');break}
  case 'Discover':
+   if(direction===0){html=discoverHome();break}
    html=heading('Field guide · North Harbor','Around here')+
      '<div class="bookplate"><span class="bookspines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><small>Neighborhood bookshop</small><h3>Alder Books</h3></div>'+
      (condition==='Nearby available'?btn('Log Alder Books · Only me','quick0','action'):go('Choose a place to log','Log'))+
@@ -60,7 +62,7 @@ function render(){
  if(page==='Log')results();
  if(page==='Friends')friendResult();
 }
-function results(){const ids=[0,1,2].filter(i=>(places[i]+' '+kinds[i]).toLowerCase().includes(query.toLowerCase()));$('results').innerHTML=ids.map(i=>btn('Log '+places[i]+'<br><small>'+kinds[i]+' · North Harbor</small>','quick'+i,'row')).join('')||'<p>No results. Try another spelling or category.</p>'}
+function results(){const ids=places.map((_,i)=>i).filter(i=>(places[i]+' '+kinds[i]).toLowerCase().includes(query.toLowerCase()));$('results').innerHTML=ids.map(i=>btn('Log '+places[i]+'<br><small>'+kinds[i]+' · North Harbor</small>','quick'+i,'row')).join('')||'<p>No results. Try another spelling or category.</p>'}
 function friendResult(){const q=$('friendSearch').value.trim().toLowerCase();$('friendResult').innerHTML='mira'.includes(q)?go('Mira Chen','Friend profile')+(db.blocked?'Blocked':btn(db.friend?'Remove friend':'Accept demo request','friend')):'No matching username.'}
 $('concept').innerHTML=directions.map((d,i)=>'<option value="'+i+'">'+d[0]+'</option>').join('');$('concept').value=direction;
 Object.keys(studies).forEach(s=>$('scenario').add(new Option(s,s)));
@@ -78,6 +80,7 @@ document.addEventListener('click',e=>{
    const revisit=db.visits.some(v=>v.i===i);
    const pending=['Offline','Sync failure'].includes($('condition').value);
    db.visits.push({i,t:Date.now(),visibility:'Only me',status:pending?'Pending sync':'Saved in demo',reaction:'',note:''});
+   if(db.outing===i)delete db.outing;
    save();
    if(page==='Log')page=['Log','Receipt','Confirm'].includes(back)?'Discover':back;
    render();
@@ -87,9 +90,15 @@ document.addEventListener('click',e=>{
    $('screen').prepend(message);
    return
  }
- if(a.startsWith('place')||a.startsWith('pick')){selected=Number(a.at(-1));page=a.startsWith('pick')?'Confirm':'Place'}
+ if(a.startsWith('interest')){db.interest=Number(a.slice(8))}
+ else if(a.startsWith('outing')){db.outing=Number(a.slice(6));mystery=null}
+ else if(a.startsWith('place')||a.startsWith('pick')){selected=Number(a.at(-1));page=a.startsWith('pick')?'Confirm':'Place'}
  else if(a.startsWith('filter'))filter=a.slice(6);
  else switch(a){
+ case 'mystery':case 'shuffle':nextMystery();break;
+ case 'reveal':revealed=true;break;
+ case 'exitMystery':mystery=null;break;
+ case 'endOuting':delete db.outing;break;
  case 'studyNext':{
    const study=$('scenario').value,choice=$('choice')?.value;
    if(study==='Category browsing')query=choice;
