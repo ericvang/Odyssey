@@ -7,6 +7,22 @@ const personal = JSON.parse(localStorage.getItem(passportKey) || "null") || {
   messages: [],
 };
 const venues = {
+  thrift: [
+    "Second Stitch",
+    "Browse the upstairs workwear rail and try the repair table by the window.",
+  ],
+  vinyl: [
+    "Side B Records",
+    "Pick a sleeve from the staff bin and listen at the turntable in the back.",
+  ],
+  swap: [
+    "Sunday Swap",
+    "Bring a jacket or a book to trade at the neighborhood exchange.",
+  ],
+  press: [
+    "Open Press Night",
+    "Pull a one-color print alongside neighborhood artists.",
+  ],
   cups: [
     "Harbor Coffee",
     "The window seat is worth the wait. We shared a cardamom bun.",
@@ -57,7 +73,9 @@ const picture = (key, cls = "") =>
   '" src="' +
   (key.startsWith("data:image/jpeg;base64,")
     ? clean(key)
-    : "../photos/" + key + ".jpg") +
+    : "../photos/" +
+      ({ swap: "thrift", press: "gallery" }[key] || key) +
+      ".jpg") +
   '" alt="' +
   (venues[key]?.[0] || "Portrait") +
   '">';

@@ -32,10 +32,43 @@ const reasons = [
   "I’d make this the destination.",
 ];
 const categories = {
+  Thrifting: ["thrift", "swap"],
+  Records: ["vinyl"],
+  Workshops: ["press"],
   Coffee: ["cups", "espresso", "coffee"],
   Culture: ["books", "gallery"],
   Outdoors: ["coast", "ridge", "marsh", "lake"],
 };
+const localPicks = ["thrift", "vinyl", "press", "swap"];
+const interests = [
+  "All",
+  "Local",
+  "Coffee",
+  "Culture",
+  "Outdoors",
+  "Thrifting",
+  "Records",
+  "Workshops",
+];
+const streets = {
+  cups: "Ferry Lane",
+  books: "Quay Street",
+  coast: "North Ridge",
+  gallery: "Museum Row",
+  lake: "Lake Pier",
+  marsh: "West Marsh",
+  espresso: "Market Square",
+  ridge: "Cedar Trail",
+  coffee: "Ferry Lane",
+  thrift: "Kite Alley",
+  swap: "Market Square",
+  vinyl: "Kite Alley",
+  press: "Museum Row",
+};
+function suggestions() {
+  if (app.theme === "Local") return localPicks;
+  return categories[app.theme] || ["cups", "books", "coast", "gallery"];
+}
 const types = (k) =>
   Object.keys(categories).find((c) => categories[c].includes(k));
 const titleOf = (k) => venues[k][0];
@@ -100,6 +133,10 @@ const points = [
   [12, 35],
   [49, 17],
   [89, 30],
+  [30, 57],
+  [57, 33],
+  [81, 77],
+  [11, 15],
 ];
 function atlas(items, link = true, active = "", big = false) {
   const coords = items.map((k) => points[keys.indexOf(k)]);
@@ -191,36 +228,46 @@ function activity() {
           [3, "Stops"],
         ]) +
         collage(pathKeys) +
+        '<section class="walkActions">' +
+        action(
+          app.liked ? "♥ Appreciated" : "♡ Appreciate",
+          "like",
+          app.liked ? "chosen" : "",
+        ) +
+        action(
+          app.routeSaved ? "✓ Saved" : "＋ Save walk",
+          "saveWalk",
+          app.routeSaved ? "chosen" : "",
+        ) +
+        jump("Message ↗", "Profile/Chat/0/cups") +
+        "</section>" +
         "<p>That little field guide came in handy on the ridge. We even spotted a heron.</p>" +
         row(
           "Explore the walk",
           "Harbor Coffee to Fern Lookout",
           "Route",
           "coast",
-        ) +
-        segment(
-          [
-            [app.liked ? "Appreciated ✓" : "Appreciate", "!like"],
-            [app.routeSaved ? "Saved ✓" : "Save walk", "!saveWalk"],
-            ["Message", "Profile/Chat/0/cups"],
-          ],
-          app.liked ? 0 : -1,
         )) +
     "<small>You’re caught up · Local prototype</small>"
   );
 }
 function discover() {
-  const matches =
-    app.theme === "All"
-      ? ["gallery", "books", "cups", "coast"]
-      : categories[app.theme];
+  const matches = suggestions();
   return (
     header("Discover", "World", "Map") +
     jump("Search places or interests", "Search", "secondary") +
-    segment(
-      ["All", ...Object.keys(categories)].map((c) => [c, "!theme:" + c]),
-      ["All", ...Object.keys(categories)].indexOf(app.theme),
-    ) +
+    '<section class="interests">' +
+    interests
+      .map((c) => action(c, "theme:" + c, app.theme === c ? "chosen" : ""))
+      .join("") +
+    "</section>" +
+    (app.theme === "Local"
+      ? "<h2>Around the neighborhood</h2><small>North Harbor · Sample local picks</small>" +
+        localPicks
+          .map((k) => row(titleOf(k), venues[k][1], placeLink(k), k))
+          .join("") +
+        primary("Plan a local walk", "!localWalk")
+      : "") +
     (app.walk
       ? row(
           "Continue your walk",
@@ -229,18 +276,11 @@ function discover() {
           "lake",
         )
       : "") +
-    hero(
-      app.theme === "Coffee"
-        ? "coffee"
-        : app.theme === "Culture"
-          ? "gallery"
-          : "lake",
-      "Mystery",
-    ) +
+    hero(app.theme === "All" ? "lake" : matches[0], "Mystery") +
     row("Mystery walk", "Start with a clue · Reveal when ready", "Mystery") +
     row("Plan an outing", "Choose time and interests", "Adventure") +
-    "<h2>Within walking distance</h2>" +
-    matches
+    (app.theme === "Local" ? "" : "<h2>Within walking distance</h2>") +
+    (app.theme === "Local" ? [] : matches)
       .map((k) =>
         placeRow(
           k,
@@ -262,20 +302,26 @@ function locationPage(k) {
     "</h2><small>North Harbor · " +
     (count ? count + " visits" : "New to you") +
     "</small>" +
-    (app.blocked || app.removed
-      ? ""
-      : row("Mira Chen", "Shared a stop", "Profile", "mira", "person") +
-        "<p>" +
+    (localPicks.includes(k)
+      ? "<p>" +
         venues[k][1] +
-        "</p>" +
-        jump(
-          "Ask Mira about this place",
-          "Profile/Chat/" +
-            journeys.find((j) => j.photos.includes(k)).id +
-            "/" +
-            k,
-          "muted",
-        )) +
+        "</p><small>" +
+        streets[k] +
+        " · Local pick</small>"
+      : app.blocked || app.removed
+        ? ""
+        : row("Mira Chen", "Shared a stop", "Profile", "mira", "person") +
+          "<p>" +
+          venues[k][1] +
+          "</p>" +
+          jump(
+            "Ask Mira about this place",
+            "Profile/Chat/" +
+              journeys.find((j) => j.photos.includes(k)).id +
+              "/" +
+              k,
+            "muted",
+          )) +
     segment(
       [
         [saved ? "Saved ✓" : "Save place", "!save:" + k],
@@ -289,6 +335,7 @@ function locationPage(k) {
       goals[app.ratings[k]] || "Add a private recommendation",
       "Rating/" + k,
     ) +
+    (!app.walk ? jump("Plan a walk here", "Plan/" + k, "secondary") : "") +
     primary(count ? "Log another visit" : "Log a private visit", "!log:" + k)
   );
 }
@@ -308,28 +355,75 @@ function visitRows(list, log) {
   );
 }
 function logPage(search) {
+  const plan = app.walk ? app.plan || pathKeys : [];
+  const done = app.walk?.logged || [];
+  const remaining = plan.filter((x) => !done.includes(x));
+  const preferred = [
+    ...new Set([...remaining, ...app.saved, ...suggestions(), ...keys]),
+  ];
+  const first = preferred[0];
+  const reason = remaining.length
+    ? "Next on your walk"
+    : plan.length
+      ? "All planned stops logged"
+      : app.saved.includes(first)
+        ? "From your saved places"
+        : app.theme === "All"
+          ? "Suggested nearby"
+          : "Based on your interest in " + app.theme.toLowerCase();
+  const input =
+    '<input id="lookup" aria-label="Find places" placeholder="Search by place, street or interest">';
+  if (search)
+    return (
+      header("Find a place", "Discover", "Cancel") +
+      input +
+      '<section id="matches">' +
+      visitRows(keys, false) +
+      "</section>"
+    );
   return (
-    header(
-      search ? "Find a place" : "Log a visit",
-      search ? "Discover" : "Privacy",
-      search ? "Cancel" : "Only me",
-    ) +
-    '<input id="lookup" aria-label="Find places" placeholder="Place name or category">' +
-    "<small>" +
-    (search
-      ? "North Harbor · All categories"
-      : "Tap a nearby place to log it privately.") +
-    '</small><section id="matches">' +
-    visitRows(keys.slice(0, 4), !search) +
+    header("Log a visit", "Privacy", "Only me") +
+    (plan.length
+      ? row(
+          app.walk.paused ? "Paused walk" : "Your walk",
+          done.length +
+            " of " +
+            plan.length +
+            " stops logged · " +
+            plan.map(titleOf).join(" → "),
+          app.walk.paused ? "Paused" : "Active",
+        )
+      : "") +
+    input +
+    '<section id="matches"><small>' +
+    reason +
+    "</small>" +
+    (plan.length && !remaining.length
+      ? primary("Review this walk", "!finish")
+      : '<section class="logFocus">' +
+        picture(first) +
+        "<section><h2>" +
+        titleOf(first) +
+        "</h2><small>" +
+        streets[first] +
+        " · North Harbor</small><small>" +
+        types(first) +
+        "</small></section></section>" +
+        primary("Log " + titleOf(first) + " privately", "!log:" + first)) +
+    "<h2>Other places</h2>" +
+    preferred
+      .slice(1, 4)
+      .map((x) => placeRow(x, "!log:" + x, streets[x] + " · Log privately"))
+      .join("") +
     "</section>" +
-    (search
-      ? ""
-      : row(
-          "Connect several stops",
-          "Build an Odyssey with notes and a route",
-          "Compose",
-          "lake",
-        ) + primary("Start a walk", "Tracking"))
+    row(
+      "Connect several stops",
+      "Build an Odyssey with photos and a route",
+      "Compose",
+      "lake",
+    ) +
+    (app.walk ? "" : jump("Start a walk", "Adventure", "secondary")) +
+    "<small>Sample locations · No live GPS</small>"
   );
 }
 function rating(k, shared) {
@@ -558,7 +652,15 @@ function walk(route) {
             [15, 30, 45, 60].indexOf(app.minutes),
           ) +
           primary("Start walk", "!start")) +
-    (app.plan || pathKeys).map((k) => placeRow(k)).join("")
+    (app.plan || pathKeys)
+      .map((k) =>
+        placeRow(
+          k,
+          placeLink(k),
+          streets[k] + (app.walk?.logged?.includes(k) ? " · Logged" : ""),
+        ),
+      )
+      .join("")
   );
 }
 const clockText = (ms) =>
@@ -623,7 +725,13 @@ function otherPage(route) {
   );
 }
 function clue(reveal, second) {
-  const pool = categories[app.theme] || ["coast", "books", "gallery", "lake"];
+  const pool =
+    suggestions().length === 1
+      ? [
+          ...suggestions(),
+          ...localPicks.filter((k) => !suggestions().includes(k)),
+        ]
+      : suggestions();
   const stop = pool[(app.clue ?? (second ? 1 : 0)) % pool.length];
   return (
     header(reveal ? "Destination" : "Mystery walk", "Discover", "Exit") +
@@ -656,6 +764,11 @@ function renderMobile(route) {
         "Book memory": "books",
       }[r] || "cups";
   const views = {
+    Plan: () =>
+      header("Your destination", "Discover") +
+      hero(k) +
+      placeRow(k, placeLink(k), streets[k] + " · North Harbor") +
+      primary("Start this walk", "!plan:" + k),
     Friends: () =>
       header("Friends", "People search", "Find people") +
       (app.accepted
@@ -844,6 +957,9 @@ function renderMobile(route) {
         goals[app.ratings[k]] || "Optional private recommendation",
         "Rating/" + k,
       ) +
+      (app.walk
+        ? primary("Continue walk", app.walk.paused ? "Paused" : "Active")
+        : "") +
       primary("See my map", "World/" + k),
     Settings: () =>
       otherPage("Settings") + jump("Try onboarding", "Welcome", "secondary"),
@@ -892,7 +1008,14 @@ function renderMobile(route) {
     if (e.target.id === "lookup")
       document.querySelector("#matches").innerHTML = visitRows(
         keys.filter((x) =>
-          (titleOf(x) + " " + types(x))
+          (
+            titleOf(x) +
+            " " +
+            types(x) +
+            " " +
+            streets[x] +
+            (localPicks.includes(x) ? " local" : "")
+          )
             .toLowerCase()
             .includes(value.toLowerCase()),
         ),
@@ -937,6 +1060,11 @@ function renderMobile(route) {
     const [cmd, v, n] = control.dataset.do.split(":");
     let next = route;
     switch (cmd) {
+      case "localWalk":
+        app.plan = localPicks.slice(0, 3);
+        app.minutes = 45;
+        next = "Adventure";
+        break;
       case "accept":
         app.accepted = true;
         next = "Accepted";
@@ -987,6 +1115,9 @@ function renderMobile(route) {
         break;
       case "theme":
         app.theme = v;
+        app.clue = 0;
+        if (!app.walk)
+          app.plan = suggestions().slice(0, Math.min(3, app.minutes / 15));
         break;
       case "pin":
         next = "World/" + v;
@@ -1018,6 +1149,10 @@ function renderMobile(route) {
         break;
       case "log":
         app.visits.push({ place: v, time: Date.now() });
+        if (app.walk && (app.plan || pathKeys).includes(v)) {
+          const logged = (app.walk.logged ??= []);
+          if (!logged.includes(v)) logged.push(v);
+        }
         app.savedLayer = false;
         app.mapType = null;
         app.list = false;
@@ -1068,7 +1203,7 @@ function renderMobile(route) {
         }
       case "minutes":
         app.minutes = +v;
-        app.plan = pathKeys.slice(0, Math.min(3, +v / 15));
+        app.plan = suggestions().slice(0, Math.min(3, +v / 15));
         break;
       case "start":
         app.walk = { elapsed: 0, start: Date.now(), paused: false };

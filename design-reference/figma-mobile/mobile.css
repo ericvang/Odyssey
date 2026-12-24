@@ -351,3 +351,43 @@ main nav .current {
     }
   }
 }
+.mobile .walkActions,
+.mobile .interests {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0 18px;
+}
+.mobile .walkActions > * {
+  flex: 1;
+  font-size: 13px;
+  white-space: nowrap;
+  background: #f1f2f3;
+  border-radius: 10px;
+}
+.mobile .interests button {
+  font-size: 13px;
+  border-radius: 9px;
+  padding: 0 11px;
+  min-height: 42px;
+  background: #f3f3f3;
+}
+.mobile .walkActions .chosen,
+.mobile .interests .chosen {
+  background: #181818;
+  color: white;
+}
+.mobile .logFocus {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 13px 0;
+}
+.mobile .logFocus img {
+  width: 94px;
+  height: 91px;
+  border-radius: 10px;
+}
+.mobile .logFocus h2 {
+  margin: 0 0 8px;
+}
