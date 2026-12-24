@@ -84,6 +84,62 @@ const baseMap =
       /aria-label="[^"]*"/,
       'aria-label="Illustrated outing locations"',
     ) + "</svg>";
+const dates = [
+  "Dec 21",
+  "Dec 14",
+  "Dec 03",
+  "Nov 26",
+  "Nov 18",
+  "Nov 09",
+  "Oct 28",
+  "Oct 16",
+  "Oct 04",
+];
+const towns = [
+  "North Harbor",
+  "Lake District",
+  "North Harbor",
+  "North Harbor",
+  "Lake District",
+  "North Harbor",
+  "North Harbor",
+  "Lake District",
+  "North Harbor",
+];
+const scrollPositions = new Map();
+function journal(visible) {
+  const [latest, ...earlier] = visible;
+  function tile(j, feature = false) {
+    const subject = clean(j.title);
+    return `<button class="${feature ? "feature" : "journalTile"}" data-do="open:${j.id}" aria-label="${subject}${j.private ? " · Only me" : ""}">
+ <span class="journalImage">${picture(j.cover)}${j.private ? lock : ""}</span>
+ <span class="journalCaption"><strong>${subject}</strong><small>${dates[j.id]} · ${j.photos.length} stops</small></span>
+ </button>`;
+  }
+  const groups = new Map();
+  for (const j of earlier) {
+    const key = towns[j.id] + " · " + dates[j.id].slice(0, 3);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(j);
+  }
+  const timeline = latest.photos
+    .map((key, i) => `<span>${venues[key][0]}</span>`)
+    .join("");
+  return (
+    '<section class="gallery">' +
+    tile(latest, true) +
+    '<section class="routeStrip" aria-label="Latest route">' +
+    timeline +
+    "</section>" +
+    [...groups]
+      .map(
+        ([key, items]) =>
+          `<section class="journalMonth"><h2>${key}</h2><section class="journalTiles">${items.map((j) => tile(j)).join("")}</section></section>`,
+      )
+      .join("") +
+    "</section>"
+  );
+}
 function savePersonal() {
   localStorage.setItem(passportKey, JSON.stringify(personal));
 }
@@ -187,7 +243,7 @@ function renderPassport(route) {
           outing.photos
             .map((_, i) => [(22 + i * 27) * 3.6, (72 - i * 21) * 2].join(","))
             .join(" ") +
-          '" fill="none" stroke="#b54122" stroke-width="4"/></svg>',
+          '" fill="none" stroke="#eb5023" stroke-width="4"/></svg>',
       ) +
       outing.photos
         .map(
@@ -319,22 +375,7 @@ function renderPassport(route) {
             .join("") +
           "</section>" +
           visible.map(listing).join("")
-        : '<section class="gallery">' +
-          visible
-            .map(
-              (j) =>
-                '<button aria-label="' +
-                j.title +
-                (j.private ? " · Only me" : "") +
-                '" data-do="open:' +
-                j.id +
-                '">' +
-                picture(j.cover) +
-                (j.private ? lock : "") +
-                "</button>",
-            )
-            .join("") +
-          "</section>") +
+        : journal(visible)) +
       (owner
         ? '<section class="buttons">' +
           jump("My visits", "History") +
@@ -345,12 +386,29 @@ function renderPassport(route) {
   }
   main.innerHTML = '<section class="pass">' + html + "</section>" + passNav;
   const panel = main.querySelector(".pass");
+  if (screen === "Grid" || screen === "Map")
+    panel.scrollTop = scrollPositions.get(mode + screen) || 0;
   if (screen === "Chat") panel.scrollTop = panel.scrollHeight;
   panel.onclick = (e) => {
     const b = e.target.closest("[data-do]");
     if (!b) return;
     const [key, value] = b.dataset.do.split(":");
-    if (key === "open") go("Outing/" + value + "/" + screen);
+    if (key === "open") {
+      scrollPositions.set(mode + screen, panel.scrollTop);
+      const image = b.querySelector("img");
+      if (
+        image &&
+        document.startViewTransition &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        image.style.viewTransitionName = "outing-cover";
+        document.startViewTransition(() => {
+          const next = mode + "/Outing/" + value + "/" + screen;
+          history.pushState(null, "", "#" + next);
+          renderPassport(next);
+        });
+      } else go("Outing/" + value + "/" + screen);
+    }
     if (key === "grid") go("Grid");
     if (key === "map") go("Map");
     if (key === "stop")

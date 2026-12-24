@@ -8,7 +8,7 @@
     body {
       font: 15px Arial;
       margin: 0;
-      background: #eaeaf1;
+      background: #e8e8e8;
       display: grid;
       place-items: center;
       height: 100dvh;
@@ -47,7 +47,7 @@
       gap: 8px;
     }
     a:nth-child(3) svg {
-      background: #3049bd;
+      background: #df481c;
       color: white;
       border-radius: 100%;
       padding: 6px;
@@ -89,9 +89,11 @@
       const route = decodeURIComponent(location.hash.slice(1)) || "Activity";
       if (renderPassport(route)) return;
       main.innerHTML = (pages[route] || pages.Activity)
-        .replaceAll("rgb(48,73,189)", "rgb(178,64,33)")
-        .replaceAll("rgb(232,237,255)", "rgb(255,234,218)")
-        .replaceAll("rgb(243,244,248)", "rgb(246,243,239)");
+        .replaceAll("rgb(48,73,189)", "rgb(24,24,24)")
+        .replaceAll("rgb(232,237,255)", "rgb(238,239,240)")
+        .replaceAll("rgb(243,244,248)", "rgb(245,245,246)")
+        .replaceAll("rgb(25,25,33)", "rgb(20,20,20)")
+        .replaceAll("#aa5141", "#e84a18");
       main.querySelectorAll("[data-to]").forEach((el) => {
         if (ids[el.dataset.to] === "Profile" && el.textContent.includes("You"))
           el.onclick = (e) => {
