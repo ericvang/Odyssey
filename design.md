@@ -38,3 +38,7 @@ Use Social Activity’s warm white, dark ink and muted red with system sans-seri
 ## Discovery Atlas
 
 The current entry point uses a responsive full-width layout, place photography, ink-green surfaces, warm white, and one muted red logging action. On phones the destination rail sits at the bottom. A mystery clue conceals the destination until reveal. Nearby options show category and walking time before selection. The selected outing replaces the mystery lead until logged or ended. Earlier comparison concepts are available in design-reference/studies.html.
+
+## Mobile social routes
+
+Activity is the launch screen. A shared outing combines its author, route line and ordered places in one object. Primary navigation is a persistent five-item bottom rail with Log at its center. Route sharing requires an explicit preview and confirmation. The map is an illustrated prototype and public-venue stops are chosen manually.

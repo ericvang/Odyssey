@@ -13,3 +13,7 @@ All flows converge on a named place, locality, audience, confirm button and dism
 ## Current activity-first home
 
 Discover opens on a choice of interests and a mystery outing. Choosing an interest reveals nearby options in place. Mystery offers a clue, preview, skip and exit. Choosing an outing persists a private plan with a single explicit arrival log. World and Passport collect completed visits. Friends' activity is available from Passport.
+
+## Activity and route sharing
+
+Phone canvas only. Activity → friend byline → route title → connected map → ordered stops → save route. Log → private visit or ordered route → preview → share with friends. All primary sections stay in the bottom rail.
