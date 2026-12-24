@@ -204,15 +204,20 @@ function bindChooser(section) {
 function logHome() {
   const plan = app.walk ? app.plan || pathKeys : [];
   const done = app.walk?.logged || [];
-  const next = plan.find((x) => !done.includes(x));
+  const next = app.walk && nextStop();
   return (
     header("Log a visit", "Privacy", "Only me") +
     (plan.length
       ? logPlan(plan, done) +
         (next
-          ? primary("Log " + titleOf(next), "!log:" + next)
+          ? primary("Log " + titleOf(next), "!log:" + next) +
+            action("Skip this stop", "skip:" + next, "secondary")
           : primary("Review this walk", "!finish"))
       : "") +
+    "<h2>" +
+    (plan.length ? "Log another place" : "Where did you go?") +
+    "</h2>" +
+    chooser("log") +
     (app.finished && !app.finished.imported
       ? row(
           "Review completed walk",
@@ -220,33 +225,14 @@ function logHome() {
           "Summary",
         )
       : "") +
-    '<section class="logLinks">' +
-    jump(
-      "<strong>" +
-        (app.draft.length ? "Resume Odyssey" : "Connect stops") +
-        "</strong><small>" +
-        (app.draft.length
-          ? app.draft.length + " in your draft"
-          : "Choose up to 3") +
-        "</small>",
+    row(
+      app.draft.length ? "Resume Odyssey" : "Create Odyssey",
+      app.draft.length
+        ? app.draft.length + " stops in your draft"
+        : "Connect visits, photos and notes",
       "Compose",
     ) +
-    jump(
-      "<strong>" +
-        (app.walk ? "Your walk" : "Plan a walk") +
-        "</strong><small>" +
-        (app.walk ? "See progress" : "Pick your stops") +
-        "</small>",
-      app.walk ? (app.walk.paused ? "Paused" : "Active") : "Adventure",
-    ) +
-    "</section>" +
-    "<h2>" +
-    (plan.length ? "Log another place" : "Where did you go?") +
-    "</h2>" +
-    chooser("log") +
-    (!app.walk
-      ? jump("Looking for ideas? Try a mystery walk →", "Mystery", "ideaLink")
-      : "")
+    (!app.walk ? jump("Find a walk in Discover →", "Discover", "ideaLink") : "")
   );
 }
 

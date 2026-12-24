@@ -264,6 +264,9 @@ function renderPassport(route) {
       "</small>" +
       itineraryMap(outing.photos, { cmd: "stop" }) +
       directionLink(outing.photos) +
+      (mira
+        ? jump("Walk this Odyssey", "Route/" + outing.id, "primary full")
+        : "") +
       outing.photos
         .map(
           (key, i) =>

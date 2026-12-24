@@ -57,6 +57,7 @@ function resolveRoute() {
       "Visited",
       "Clue",
       "Visitor",
+      "Insights",
     ].includes(name);
   if (!known) route = "Discover";
   if (
@@ -112,7 +113,7 @@ function enterDetail(target) {
     Passport: ["Settings", "Activity", "Preview"],
     Memory: ["Compose", "Preview"],
     "Stop rating": ["Compose", "Memory"],
-    Route: ["Saved", "Activity"],
+    Route: ["Saved", "Activity", "Profile"],
     Compose: ["Summary", "Log", "Activity"],
     Adventure: ["Discover", "Log"],
     Mystery: ["Log", "Discover"],

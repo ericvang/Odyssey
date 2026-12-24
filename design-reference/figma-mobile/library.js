@@ -64,7 +64,11 @@ function myOdysseysPanel() {
 function savedPanel() {
   const route = app.routeSaved && !app.blocked && !app.removed;
   const saved = app.saved.filter((k) => locations[k]);
-  if (!route && !saved.length)
+  const otherRoutes =
+    app.blocked || app.removed
+      ? []
+      : journeys.filter((j) => app.savedRoutes?.includes(j.id));
+  if (!route && !saved.length && !otherRoutes.length)
     return (
       '<section class="emptyLibrary"><svg width="32" height="36" viewBox="0 0 32 36" aria-hidden="true"><path d="M6 31V7q0-3 3-3h14q3 0 3 3v24l-10-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><h2>Where to next?</h2><p>Save a friend’s Odyssey or tap Want to Go on the map to keep places here.</p>' +
       primary("Explore World", "World") +
@@ -97,6 +101,9 @@ function savedPanel() {
       ? libraryHead("Saved Odyssey", "View route", "Route") +
         pathPreview(pathKeys, "Route", "Coffee to the coast")
       : "") +
+    otherRoutes
+      .map((j) => pathPreview(j.photos, "Route/" + j.id, j.title))
+      .join("") +
     libraryHead(
       saved.length === 1 ? "1 place" : saved.length + " places",
       "Explore World",

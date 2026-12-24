@@ -182,8 +182,8 @@ function followingFeed() {
         ) +
         "<h2>Coffee to the coast</h2>" +
         metrics([
-          ["2.4 km", "Distance"],
-          ["46 min", "Walking"],
+          [km(tripDistance(pathKeys)), "Direct distance"],
+          ["46 min", "Time out"],
           [3, "Stops"],
         ]) +
         collage(pathKeys) +
@@ -424,7 +424,8 @@ function archive(route) {
             day: "numeric",
           }) +
             " · " +
-            (goals[app.ratings[v.place]] || "Only me"),
+            (goals[app.ratings[v.place]] || "Only me") +
+            (v.note ? " · " + v.note : ""),
         ),
       32,
       true,
@@ -568,9 +569,10 @@ function walk(route) {
     ) +
     itineraryMap(stops, {
       origin,
-      active: walking ? stops.find((x) => !logged.includes(x)) : null,
+      active: walking ? nextStop() : null,
     }) +
     (origin ? "<small>From " + clean(origin.name) + "</small>" : "") +
+    walkLine(stops, logged, walking ? app.walk.skipped : app.finished.skipped) +
     directionLink(stops) +
     (walking
       ? '<strong class="counter" id="clock">' +
@@ -580,30 +582,37 @@ function walk(route) {
         " of " +
         app.plan.length +
         " stops logged · Illustrated route</small>" +
-        segment(
-          [
-            [app.walk?.paused ? "Resume" : "Pause", "!pause"],
-            ["Log a stop", "Log"],
-            ["Finish", "!finish"],
-          ],
-          1,
-        )
+        (nextStop()
+          ? '<section class="walkStep"><h2>' +
+            clean(titleOf(nextStop())) +
+            "</h2>" +
+            action("Skip stop", "skip:" + nextStop()) +
+            "</section>" +
+            primary("Log a stop", "Log")
+          : primary("Finish walk", "!finish")) +
+        '<section class="routeTools">' +
+        action(app.walk.paused ? "Resume" : "Pause", "pause") +
+        (nextStop() ? action("Finish", "finish") : "") +
+        (app.walk.skipped?.length ? action("Undo skip", "unskip") : "") +
+        "</section>"
       : metrics([
           [clockText(app.finished.elapsed), "Duration"],
           [stops.length, "Stops"],
           ["Private", "Audience"],
         ]) +
-        (app.finished.imported
-          ? app.draft.length
-            ? primary("Resume your draft", "Compose")
-            : primary("View my Odysseys", "Passport")
-          : app.draft.length
-            ? row(
-                "Resume your draft",
-                "Finish the current Odyssey before importing this walk",
-                "Compose",
-              )
-            : primary("Add memories", "!walkDraft"))) +
+        (app.finished.skipped?.length === stops.length
+          ? primary("Back to Discover", "Discover")
+          : app.finished.imported
+            ? app.draft.length
+              ? primary("Resume your draft", "Compose")
+              : primary("View my Odysseys", "Passport")
+            : app.draft.length
+              ? row(
+                  "Resume your draft",
+                  "Finish the current Odyssey before importing this walk",
+                  "Compose",
+                )
+              : primary("Add memories", "!walkDraft"))) +
     stops
       .map((k) =>
         placeRow(
@@ -833,24 +842,8 @@ function renderMobile(route) {
       jump("District timeline", "Territory", "secondary"),
     Rating: () => rating(k, false, ratingReturn(k, route)),
     "Stop rating": () => rating(k, true),
-    Route: () =>
-      header("Coffee to the coast", "Activity") +
-      row("Mira Chen", "Saturday morning", "Profile", "mira", "person") +
-      atlas(pathKeys) +
-      metrics([
-        ["2.4 km", "Distance"],
-        ["46 min", "Walking"],
-        ["3", "Stops"],
-      ]) +
-      pathKeys
-        .map((x, i) =>
-          placeRow(x, placeLink(x), "Stop " + (i + 1) + " · " + types(x)),
-        )
-        .join("") +
-      primary(
-        app.routeSaved ? "Remove from saved" : "Save Odyssey",
-        "!saveWalk",
-      ),
+    Route: () => routePage(arg),
+    Insights: walkSummary,
     Receipt: () =>
       header(
         "Visit recorded",
@@ -865,6 +858,11 @@ function renderMobile(route) {
       (app.visits.filter((v) => v.place === k).length === 1
         ? " visit</p>"
         : " visits</p>") +
+      (app.visits.at(-1)?.place === k
+        ? '<label>Private note<input id="visitNote" maxlength="500" placeholder="Add a caption (optional)" value="' +
+          clean(app.visits.at(-1).note || "") +
+          '"></label>'
+        : "") +
       row(
         "How far would you go back?",
         goals[app.ratings[k]] || "Optional private recommendation",
@@ -962,7 +960,9 @@ function renderMobile(route) {
       if (save()) renderMobile(route);
       return;
     }
-    if (e.target.id === "tripName") app.title = value;
+    if (e.target.id === "visitNote" && app.visits.at(-1)?.place === k)
+      app.visits.at(-1).note = value;
+    else if (e.target.id === "tripName") app.title = value;
     else if (e.target.dataset.caption)
       (app.notes[e.target.dataset.caption] ??= {}).caption = value;
     else if (e.target.id === "caption") (app.notes[k] ??= {}).caption = value;
@@ -1042,12 +1042,44 @@ function renderMobile(route) {
       case "draw":
         next = drawMystery();
         break;
+      case "saveRoute":
+        app.savedRoutes = (app.savedRoutes || []).includes(+v)
+          ? app.savedRoutes.filter((id) => id !== +v)
+          : [...(app.savedRoutes || []), +v];
+        break;
+      case "follow":
+      case "editRoute": {
+        if (app.walk) return;
+        const stops = journeys.find((j) => j.id === +v)?.photos;
+        if (!stops || app.blocked || app.removed) return;
+        if (cmd === "editRoute") {
+          if (
+            app.selectedStops?.length &&
+            !confirm("Replace the stops in your current plan?")
+          )
+            return;
+          app.selectedStops = [...stops];
+          app.planSource = "friend";
+          next = "Adventure";
+        } else {
+          beginWalk(stops, "friend");
+          next = "Active";
+        }
+        break;
+      }
+      case "skip":
+        if (!app.walk || v !== nextStop()) return;
+        (app.walk.skipped ??= []).push(v);
+        break;
+      case "unskip":
+        app.walk?.skipped?.pop();
+        break;
       case "plan":
         if (app.walk) {
           next = app.walk.paused ? "Paused" : "Active";
           break;
         }
-        app.walkOrigin =
+        const origin =
           r === "Reveal"
             ? {
                 name: mysterySource(app.mystery),
@@ -1056,8 +1088,7 @@ function renderMobile(route) {
                   : harborStart,
               }
             : null;
-        app.plan = [v];
-        app.walk = { start: Date.now(), elapsed: 0, paused: false };
+        beginWalk([v], r === "Reveal" ? "mystery" : "place", origin);
         next = "Active";
         break;
       case "theme":
@@ -1107,6 +1138,7 @@ function renderMobile(route) {
         listPages.delete("visits");
         app.visits.push({ place: v, time: Date.now() });
         if (app.walk && (app.plan || pathKeys).includes(v)) {
+          app.walk.skipped = app.walk.skipped?.filter((k) => k !== v) || [];
           const logged = (app.walk.logged ??= []);
           if (!logged.includes(v)) logged.push(v);
         }
@@ -1116,6 +1148,7 @@ function renderMobile(route) {
         next = cmd === "maplog" ? "Rating/" + v + "/World" : "Receipt/" + v;
         break;
       case "rate": {
+        const before = r === "Rating" ? revisitOrder() : null;
         const dest = r === "Rating" ? app.ratings : (app.notes[v] ??= {});
         const prop = r === "Rating" ? v : "rating";
         if (n === "clear") delete dest[prop];
@@ -1126,7 +1159,7 @@ function renderMobile(route) {
             refreshRanks();
           } else {
             section.inert = true;
-            next = startArena(v, ratingReturn(v, route));
+            next = startArena(v, ratingReturn(v, route), before);
           }
         }
         break;
@@ -1208,10 +1241,9 @@ function renderMobile(route) {
           next = "Adventure";
           break;
         }
-        app.walkOrigin = null;
-        app.plan = app.selectedStops;
+        beginWalk(app.selectedStops, app.planSource || "planner");
+        delete app.planSource;
         app.selectedStops = [];
-        app.walk = { elapsed: 0, start: Date.now(), paused: false };
         next = "Active";
         break;
       case "pause":
@@ -1225,23 +1257,32 @@ function renderMobile(route) {
         if (!app.walk) return;
         app.finished = {
           stops: [...app.plan],
+          skipped: app.walk.skipped || [],
           logged: app.walk.logged || [],
           origin: app.walkOrigin,
           elapsed:
             app.walk.elapsed +
             (app.walk.paused ? 0 : Date.now() - app.walk.start),
         };
+        markWalk("finished");
+        app.walkStats.firstFinished = true;
         delete app.walk;
         next = "Summary";
         break;
       case "walkDraft":
         if (!app.draft.length && app.finished && !app.finished.imported) {
-          app.draft = [...app.finished.stops];
+          app.draft = app.finished.stops.filter(
+            (k) => !app.finished.skipped?.includes(k),
+          );
           app.finished.imported = true;
         }
         next = "Compose";
         break;
     }
+    if (app.walk && !app.walkStats?.firstFinished)
+      (app.walkStats ??= {}).stage = app.walk.paused
+        ? "Paused"
+        : (app.walk.logged?.length || 0) + " stops logged";
     if (!save()) {
       section.inert = false;
       return;

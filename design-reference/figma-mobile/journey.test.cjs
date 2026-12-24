@@ -43,6 +43,7 @@ test("search → choose stops → log → compare → share → reopen", async (
   await back();
   await at("Log");
   assert.equal(await p.inputValue("#lookup"), "Tokyo");
+  await tap('nav a[href="#Discover"]');
   await tap('a[href="#Adventure"]');
   await find("Coffee");
   await cmd("pick:cups");

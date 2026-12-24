@@ -167,6 +167,7 @@ function settingsView() {
     row("Connections", "Friendship and visibility", "Trust") +
     row("My interests", "Based on your logged visits", "Identity") +
     "<h2>On this device</h2>" +
+    row("Walk activity", "Completion and return visits", "Insights") +
     row("Offline visits", "Preview the sync queue", "Offline") +
     row("Sign out", "Return to the sign-in screen", "Sign in") +
     row("Reset demo", "Review what will be removed", "Delete account") +
@@ -247,6 +248,7 @@ function logPlan(plan, done) {
             '<small class="' +
             (done.includes(k) ? "reached" : "") +
             '">' +
+            (app.walk.skipped?.includes(k) ? "Skipped · " : "") +
             titleOf(k) +
             "</small>",
         )
