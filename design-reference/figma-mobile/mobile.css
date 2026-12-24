@@ -1,0 +1,353 @@
+main {
+  --ink: #151515;
+  --secondary: #66676a;
+  --orange: #db4517;
+  background: #fff;
+  color: var(--ink);
+  font:
+    15px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+}
+main nav {
+  background: white;
+}
+main nav .current {
+  color: #c13c14;
+}
+.mobile {
+  height: 760px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 0 19px 32px;
+  overscroll-behavior: contain;
+}
+.mobile,
+.mobile * {
+  box-sizing: border-box;
+}
+.mobile h1,
+.mobile h2,
+.mobile p {
+  margin: 0;
+}
+.mobile h1 {
+  font-size: 29px;
+  line-height: 1.13;
+  letter-spacing: -1.2px;
+}
+.mobile h2 {
+  font-size: 21px;
+  letter-spacing: -0.65px;
+  line-height: 1.22;
+  margin: 21px 0 11px;
+}
+.mobile p {
+  font-size: 15px;
+  line-height: 1.48;
+  margin: 10px 0 15px;
+  overflow-wrap: anywhere;
+}
+.mobile small {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #646469;
+  display: block;
+  font-weight: 400;
+}
+.mobile a,
+.mobile button {
+  font: 600 14px/1.3 inherit;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 580;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  width: auto;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  gap: 8px;
+  padding: 0;
+  text-align: left;
+  text-decoration: none;
+}
+.mobile header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 16px;
+}
+.mobile header a {
+  color: #555;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.mobile .primary,
+.mobile .secondary {
+  display: flex;
+  min-height: 49px;
+  border-radius: 12px;
+  background: #171717;
+  color: white;
+  width: 100%;
+  margin: 15px 0;
+  padding: 10px;
+  font-size: 15px;
+}
+.mobile .secondary {
+  background: #f3f3f4;
+  color: #171717;
+}
+.mobile .row {
+  display: flex;
+  gap: 13px;
+  justify-content: flex-start;
+  width: 100%;
+  border-bottom: 1px solid #ededee;
+  padding: 12px 0;
+  min-height: 65px;
+}
+.mobile .row span {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.mobile .row small {
+  margin-top: 4px;
+}
+.mobile .row img {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+.mobile .person img {
+  width: 41px;
+  height: 41px;
+  border-radius: 50%;
+}
+.mobile .person {
+  border: 0;
+  padding: 5px 0;
+}
+.mobile .row b {
+  color: #838383;
+  font-size: 19px;
+  font-weight: 400;
+}
+.mobile .segment {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid #eee;
+  margin: 5px 0 13px;
+}
+.mobile .segment > * {
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  color: #606065;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.mobile .segment .selected {
+  border-color: var(--orange);
+  color: #111;
+}
+.mobile .hero {
+  display: block;
+  width: 100%;
+  height: 212px;
+  overflow: hidden;
+  border-radius: 14px;
+  margin: 14px 0;
+}
+.mobile .duo,
+.mobile .collage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  overflow: hidden;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.mobile .duo > * {
+  height: 143px;
+}
+.mobile .collage {
+  grid-template-columns: 1.45fr 1fr;
+  grid-template-rows: 120px 120px;
+}
+.mobile .collage > * {
+  min-height: 0;
+  overflow: hidden;
+}
+.mobile .collage > *:first-child {
+  grid-row: span 2;
+}
+.mobile .metrics {
+  display: flex;
+  justify-content: space-between;
+  margin: 14px 0 18px;
+  gap: 6px;
+}
+.mobile .metrics strong {
+  font-size: 21px;
+  letter-spacing: -0.65px;
+  display: block;
+}
+.mobile .atlas {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 13px;
+  margin: 14px 0;
+}
+.mobile .atlas svg {
+  width: 100%;
+  display: block;
+}
+.mobile .atlas button {
+  position: absolute;
+  background: #191919;
+  color: white;
+  border: 2px solid white;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  width: 37px;
+  min-height: 37px;
+  box-shadow: 0 2px 7px #0002;
+}
+.mobile .atlas button.active {
+  background: var(--orange);
+}
+.mobile .atlas.big {
+  margin-inline: -19px;
+  border-radius: 0;
+}
+.mobile .atlas.big svg {
+  height: 318px;
+}
+.mobile .atlas.big {
+  background: #efeee4;
+}
+.mobile input,
+.mobile textarea,
+.mobile select {
+  display: block;
+  width: 100%;
+  background: #f5f5f6;
+  font: inherit;
+  border: 1px solid #e6e6e7;
+  border-radius: 11px;
+  padding: 13px;
+  margin: 7px 0 15px;
+  color: #171717;
+}
+.mobile label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.mobile .choice {
+  display: flex;
+  width: 100%;
+  justify-content: start;
+  padding: 15px 12px;
+  border-radius: 13px;
+  gap: 17px;
+  margin: 9px 0;
+  background: #f5f5f5;
+  border: 1px solid transparent;
+}
+.mobile .choice.active {
+  background: white;
+  border-color: #e24a18;
+}
+.mobile .bars {
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  height: 24px;
+}
+.mobile .bars i {
+  width: 5px;
+  background: #ccc;
+  border-radius: 2px;
+}
+.mobile .bars i.filled {
+  background: #df481c;
+}
+.mobile .hint {
+  padding: 14px;
+  border-radius: 12px;
+  background: #f6f6f6;
+  color: #555;
+  margin: 14px 0;
+}
+.mobile .step {
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #626267;
+  margin: 10px 0;
+}
+.mobile .inline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.mobile .inline > * {
+  flex: 1;
+}
+.mobile .muted {
+  font-size: 13px;
+  font-weight: 500;
+  color: #666;
+}
+.mobile .counter {
+  font-size: 56px;
+  letter-spacing: -3px;
+  font-variant-numeric: tabular-nums;
+}
+.mobile .thumb {
+  display: block;
+  height: 160px;
+  border-radius: 12px;
+}
+.mobile .stamp {
+  font-size: 40px;
+  letter-spacing: -1.8px;
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 28px 0 16px;
+}
+.mobile .segment button:active,
+.mobile .row:active {
+  opacity: 0.55;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mobile {
+    animation: appear 0.2s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0.65;
+      transform: translateY(3px);
+    }
+  }
+}

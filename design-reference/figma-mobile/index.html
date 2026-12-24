@@ -74,7 +74,9 @@
     }
   </style>
   <link rel="stylesheet" href="passport.css" />
+  <link rel="stylesheet" href="mobile.css" />
   <main></main>
+  <script src="flows.js"></script>
   <script src="screens.js"></script>
   <script src="passport.js"></script>
   <script>
@@ -88,31 +90,14 @@
     function show() {
       const route = decodeURIComponent(location.hash.slice(1)) || "Activity";
       if (renderPassport(route)) return;
-      main.innerHTML = (pages[route] || pages.Activity)
-        .replaceAll("rgb(48,73,189)", "rgb(24,24,24)")
-        .replaceAll("rgb(232,237,255)", "rgb(238,239,240)")
-        .replaceAll("rgb(243,244,248)", "rgb(245,245,246)")
-        .replaceAll("rgb(25,25,33)", "rgb(20,20,20)")
-        .replaceAll("#aa5141", "#e84a18");
-      main.querySelectorAll("[data-to]").forEach((el) => {
-        if (ids[el.dataset.to] === "Profile" && el.textContent.includes("You"))
-          el.onclick = (e) => {
-            e.stopPropagation();
-            location.hash = "Passport";
-          };
-      });
+      renderMobile(route);
     }
-    function openTarget(e) {
-      const target = e.target.closest("[data-to]");
-      if (target) location.hash = ids[target.dataset.to];
-    }
-    main.onclick = openTarget;
-    main.onkeydown = (e) => {
-      if (e.key === "Enter" || e.key === " ") openTarget(e);
-    };
     onhashchange = show;
     onresize = fit;
     fit();
+  </script>
+  <script src="mobile.js"></script>
+  <script>
     show();
   </script>
 </html>

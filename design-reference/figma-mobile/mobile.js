@@ -1,0 +1,889 @@
+const modelKey = "odyssey.mobile.v2";
+const app = JSON.parse(localStorage.getItem(modelKey) || "null") || {
+  visits: ["cups", "books", "coast", "books"].map((place, i) => ({
+    place,
+    time: Date.now() - 86400000 * [1, 2, 3, 32][i],
+  })),
+  saved: [],
+  ratings: { books: 3, cups: 2 },
+  draft: ["cups", "books", "coast"],
+  notes: {},
+  shared: [],
+  minutes: 45,
+  theme: "All",
+  audience: "Only me",
+};
+const keys = Object.keys(venues);
+const images = [
+  "cups",
+  "coast",
+  "books",
+  "gallery",
+  "mira",
+  "alex",
+  "coffee",
+  "lake",
+];
+const goals = ["Once was enough", "If nearby", "Worth a detour", "Plan a trip"];
+const reasons = [
+  "I’d try somewhere else.",
+  "I’d stop if I passed it.",
+  "I’d change my route for it.",
+  "I’d make this the destination.",
+];
+const categories = {
+  Coffee: ["cups", "espresso", "coffee"],
+  Culture: ["books", "gallery"],
+  Outdoors: ["coast", "ridge", "marsh", "lake"],
+};
+const types = (k) =>
+  Object.keys(categories).find((c) => categories[c].includes(k));
+const titleOf = (k) => venues[k][0];
+const placeLink = (k) => "Place/" + k;
+const segment = (items, selected = 0) =>
+  '<section class="segment">' +
+  items
+    .map(([s, to], i) =>
+      to.startsWith("!")
+        ? action(s, to.slice(1), i === selected ? "selected" : "")
+        : jump(s, to, i === selected ? "selected" : ""),
+    )
+    .join("") +
+  "</section>";
+const row = (s, sub, to, key, cls = "") => {
+  const text =
+    (key ? picture(key) : "") +
+    "<span>" +
+    clean(s) +
+    "<small>" +
+    clean(sub) +
+    "</small></span><b>›</b>";
+  return to.startsWith("!")
+    ? action(text, to.slice(1), "row " + cls)
+    : jump(text, to, "row " + cls);
+};
+const placeRow = (k, to = placeLink(k), sub = types(k)) =>
+  row(titleOf(k), sub, to, k);
+const metrics = (a) =>
+  '<section class="metrics">' +
+  a
+    .map(
+      ([v, l]) =>
+        "<span><small>" +
+        clean(l) +
+        "</small><strong>" +
+        clean(v) +
+        "</strong></span>",
+    )
+    .join("") +
+  "</section>";
+const hero = (k, to) =>
+  to ? jump(picture(k), to, "hero") : picture(k, "hero");
+const primary = (s, to) =>
+  to.startsWith("!")
+    ? action(s, to.slice(1), "primary")
+    : jump(s, to, "primary");
+const header = (s, to, label = "Back") =>
+  "<header><h1>" +
+  clean(s) +
+  "</h1>" +
+  (to ? jump(label, to) : "") +
+  "</header>";
+const pathKeys = ["cups", "books", "coast"];
+const points = [
+  [18, 75],
+  [44, 48],
+  [72, 25],
+  [28, 23],
+  [59, 70],
+  [83, 58],
+  [12, 35],
+  [49, 17],
+  [89, 30],
+];
+function atlas(items, link = true, active = "", big = false) {
+  const coords = items.map((k) => points[keys.indexOf(k)]);
+  const line =
+    link && coords.length > 1
+      ? '<polyline points="' +
+        coords.map(([x, y]) => x * 3.6 + "," + y * 2).join(" ") +
+        '" fill="none" stroke="#e54c19" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+      : "";
+  const svg = baseMap
+    .replace("</svg>", line + "</svg>")
+    .replace("viewBox=", 'preserveAspectRatio="none" viewBox=')
+    .replace("#a6c9cc", "#b9d7ed");
+  return (
+    '<section class="atlas ' +
+    (big ? "big" : "") +
+    '">' +
+    svg +
+    items
+      .map(
+        (k, i) =>
+          '<button data-do="' +
+          (big ? "pin:" : "place:") +
+          k +
+          '" aria-label="' +
+          titleOf(k) +
+          '" style="left:' +
+          coords[i][0] +
+          "%;top:" +
+          coords[i][1] +
+          '%" class="' +
+          (active === k ? "active" : "") +
+          '">' +
+          (i + 1) +
+          "</button>",
+      )
+      .join("") +
+    "</section>"
+  );
+}
+function collage(items) {
+  return (
+    '<section class="' +
+    (items.length === 3 ? "collage" : "duo") +
+    '">' +
+    items.map((k) => jump(picture(k), placeLink(k))).join("") +
+    "</section>"
+  );
+}
+function shareFeed() {
+  return app.shared
+    .filter((j) => !(personal.edits[j.id]?.private ?? !j.friends))
+    .map((j) =>
+      row(
+        j.title,
+        j.photos.length + " stops · Shared with friends",
+        "Passport/Outing/" + j.id,
+        j.photos[0],
+      ),
+    )
+    .join("");
+}
+function activity() {
+  return (
+    header("Odyssey", "Friends", "Friends") +
+    segment([
+      ["Following", "Activity"],
+      ["My outings", "Passport"],
+      ["Saved", "Saved"],
+    ]) +
+    shareFeed() +
+    (app.blocked || app.removed
+      ? row(
+          "Find your people",
+          "Add a friend to see their outings",
+          "People search",
+        )
+      : row(
+          "Mira Chen",
+          "Saturday · North Harbor",
+          "Profile",
+          "mira",
+          "person",
+        ) +
+        "<h2>Coffee to the coast</h2>" +
+        metrics([
+          ["2.4 km", "Distance"],
+          ["46 min", "Walking"],
+          [3, "Stops"],
+        ]) +
+        collage(pathKeys) +
+        "<p>That little field guide came in handy on the ridge. We even spotted a heron.</p>" +
+        row(
+          "Explore the walk",
+          "Harbor Coffee to Fern Lookout",
+          "Route",
+          "coast",
+        ) +
+        segment(
+          [
+            [app.liked ? "Appreciated ✓" : "Appreciate", "!like"],
+            [app.routeSaved ? "Saved ✓" : "Save walk", "!saveWalk"],
+            ["Message", "Profile/Chat/0/cups"],
+          ],
+          app.liked ? 0 : -1,
+        )) +
+    "<small>You’re caught up · Local prototype</small>"
+  );
+}
+function discover() {
+  const matches =
+    app.theme === "All"
+      ? ["gallery", "books", "cups", "coast"]
+      : categories[app.theme];
+  return (
+    header("Discover", "World", "Map") +
+    jump("Search places or interests", "Search", "secondary") +
+    segment(
+      ["All", ...Object.keys(categories)].map((c) => [c, "!theme:" + c]),
+      ["All", ...Object.keys(categories)].indexOf(app.theme),
+    ) +
+    (app.walk
+      ? row(
+          "Continue your walk",
+          "Return to the active outing",
+          app.walk.paused ? "Paused" : "Active",
+          "lake",
+        )
+      : "") +
+    hero(
+      app.theme === "Coffee"
+        ? "coffee"
+        : app.theme === "Culture"
+          ? "gallery"
+          : "lake",
+      "Mystery",
+    ) +
+    row("Mystery walk", "Start with a clue · Reveal when ready", "Mystery") +
+    row("Plan an outing", "Choose time and interests", "Adventure") +
+    "<h2>Within walking distance</h2>" +
+    matches
+      .map((k) =>
+        placeRow(
+          k,
+          placeLink(k),
+          types(k) + " · " + (5 + keys.indexOf(k) * 2) + " min away",
+        ),
+      )
+      .join("")
+  );
+}
+function locationPage(k) {
+  const saved = app.saved.includes(k);
+  const count = app.visits.filter((v) => v.place === k).length;
+  return (
+    header(types(k), "Discover", "Explore") +
+    hero(k) +
+    "<h2>" +
+    titleOf(k) +
+    "</h2><small>North Harbor · " +
+    (count ? count + " visits" : "New to you") +
+    "</small>" +
+    (app.blocked || app.removed
+      ? ""
+      : row("Mira Chen", "Shared a stop", "Profile", "mira", "person") +
+        "<p>" +
+        venues[k][1] +
+        "</p>" +
+        jump(
+          "Ask Mira about this place",
+          "Profile/Chat/" +
+            journeys.find((j) => j.photos.includes(k)).id +
+            "/" +
+            k,
+          "muted",
+        )) +
+    segment(
+      [
+        [saved ? "Saved ✓" : "Save place", "!save:" + k],
+        ["Map", "World/" + k],
+        ["Add to walk", "!add:" + k],
+      ],
+      saved ? 0 : -1,
+    ) +
+    row(
+      "Your take",
+      goals[app.ratings[k]] || "Add a private recommendation",
+      "Rating/" + k,
+    ) +
+    primary(count ? "Log another visit" : "Log a private visit", "!log:" + k)
+  );
+}
+function visitRows(list, log) {
+  return (
+    list
+      .map((k) =>
+        placeRow(
+          k,
+          log ? "!log:" + k : placeLink(k),
+          types(k) +
+            " · " +
+            (log ? "Log privately" : goals[app.ratings[k]] || "North Harbor"),
+        ),
+      )
+      .join("") || "<p>No places found. Try another name.</p>"
+  );
+}
+function logPage(search) {
+  return (
+    header(
+      search ? "Find a place" : "Log a visit",
+      search ? "Discover" : "Privacy",
+      search ? "Cancel" : "Only me",
+    ) +
+    '<input id="lookup" aria-label="Find places" placeholder="Place name or category">' +
+    "<small>" +
+    (search
+      ? "North Harbor · All categories"
+      : "Tap a nearby place to log it privately.") +
+    '</small><section id="matches">' +
+    visitRows(keys.slice(0, 4), !search) +
+    "</section>" +
+    (search
+      ? ""
+      : row(
+          "Connect several stops",
+          "Build an Odyssey with notes and a route",
+          "Compose",
+          "lake",
+        ) + primary("Start a walk", "Tracking"))
+  );
+}
+function rating(k, shared) {
+  const value = shared ? app.notes[k]?.rating : app.ratings[k];
+  return (
+    header("Your take", shared ? "Memory/" + k : placeLink(k), "Done") +
+    placeRow(k, placeLink(k), shared ? "Shown in this outing" : "Only you") +
+    "<h2>How far would you go back?</h2><p>What would you tell a friend with a free afternoon?</p>" +
+    goals
+      .map((g, i) =>
+        action(
+          '<span class="bars">' +
+            goals
+              .map(
+                (_, n) =>
+                  '<i class="' +
+                  (i >= n ? "filled" : "") +
+                  '" style="height:' +
+                  (7 + 5 * n) +
+                  'px"></i>',
+              )
+              .join("") +
+            "</span><span>" +
+            g +
+            "<small>" +
+            reasons[i] +
+            "</small></span>",
+          "rate:" + k + ":" + i,
+          "choice " + (value === i ? "active" : ""),
+        ),
+      )
+      .join("") +
+    action("Clear recommendation", "rate:" + k + ":clear", "secondary")
+  );
+}
+function world(selected) {
+  const list = app.savedLayer
+    ? app.saved
+    : [...new Set(app.visits.map((v) => v.place))];
+  const items = list.filter((k) => !app.mapType || types(k) === app.mapType);
+  const pin = items.includes(selected) ? selected : items[0];
+  return (
+    header("World", "Filters", "Filters") +
+    segment(
+      [
+        ["Visited", "!layer:visited"],
+        ["Saved", "!layer:saved"],
+        [app.list ? "Show map" : "Show list", "!list"],
+      ],
+      app.savedLayer ? 1 : 0,
+    ) +
+    (!app.list ? atlas(items, false, pin, true) : "") +
+    "<small>North Harbor · " +
+    items.length +
+    " places · Illustrated map</small>" +
+    (pin
+      ? placeRow(pin, placeLink(pin), goals[app.ratings[pin]] || types(pin))
+      : "<p>No places in this layer.</p>") +
+    items
+      .filter((k) => k !== pin)
+      .map((k) => placeRow(k))
+      .join("") +
+    row("District history", "Timeline and territory", "Territory")
+  );
+}
+function archive(route) {
+  if (route === "Saved")
+    return (
+      header("Saved", "World", "Map") +
+      (app.routeSaved
+        ? row("Coffee to the coast", "Mira’s walk · 3 stops", "Route", "coast")
+        : "") +
+      (app.saved.length
+        ? visitRows(app.saved, false)
+        : "<p>Tap Save place on a stop to keep it here.</p>") +
+      primary("Find a place", "Discover")
+    );
+  if (route === "Favorites")
+    return (
+      header("Worth the trip", "Collections") +
+      visitRows(
+        keys.filter((k) => app.ratings[k] === 3),
+        false,
+      )
+    );
+  return (
+    header("Visit history", "Passport") +
+    metrics([
+      [app.visits.length, "Visits"],
+      [new Set(app.visits.map((v) => v.place)).size, "Places"],
+      [app.saved.length, "Saved"],
+    ]) +
+    app.visits
+      .slice()
+      .reverse()
+      .map((v) =>
+        placeRow(
+          v.place,
+          placeLink(v.place),
+          new Date(v.time).toLocaleDateString(undefined, {
+            month: "short",
+            day: "numeric",
+          }) +
+            " · " +
+            (goals[app.ratings[v.place]] || "Only me"),
+        ),
+      )
+      .join("") +
+    jump("Manage visit history", "Privacy", "secondary")
+  );
+}
+function editor(preview) {
+  return (
+    header(
+      preview ? "Review outing" : "New Odyssey",
+      preview ? "Compose" : "Log",
+      preview ? "Edit" : "Close",
+    ) +
+    (preview
+      ? "<h2>" +
+        clean(app.title || "Harbor with friends") +
+        "</h2><small>Only your selected photos, notes and recommendations are included. The route is illustrative.</small>"
+      : '<label>Outing title<input id="tripName" maxlength="50" value="' +
+        clean(app.title || "") +
+        '" placeholder="Harbor with friends"></label>') +
+    (app.draft.length ? atlas(app.draft) : "<p>Select your first stop.</p>") +
+    app.draft
+      .map((k, i) => {
+        const m = app.notes[k] || {};
+        return (
+          row(
+            i + 1 + " · " + titleOf(k),
+            goals[m.rating] || "Add a recommendation",
+            "Memory/" + k,
+            m.photo || k,
+          ) +
+          (m.caption ? "<p>" + clean(m.caption) + "</p>" : "") +
+          (preview
+            ? ""
+            : '<section class="inline">' +
+              (i ? action("Move up", "up:" + k, "muted") : "") +
+              action("Remove", "remove:" + k, "muted") +
+              "</section>")
+        );
+      })
+      .join("") +
+    (preview
+      ? '<label>Audience<select id="audience">' +
+        ["Only me", "Friends"]
+          .map(
+            (s) =>
+              "<option " +
+              (s === app.audience ? "selected" : "") +
+              ">" +
+              s +
+              "</option>",
+          )
+          .join("") +
+        "</select></label>" +
+        primary(
+          app.audience === "Friends" ? "Share with friends" : "Save privately",
+          "!publish",
+        )
+      : (app.draft.length < 3
+          ? "<h2>Add a stop</h2>" +
+            keys
+              .filter((k) => !app.draft.includes(k))
+              .map((k) => placeRow(k, "!add:" + k, "Add to outing"))
+              .join("")
+          : "") +
+        (app.draft.length ? primary("Preview outing", "Preview") : ""))
+  );
+}
+function memory(k) {
+  const note = app.notes[k] || {};
+  return (
+    header("Stop memory", "Compose", "Back") +
+    hero(note.photo || k) +
+    "<h2>" +
+    titleOf(k) +
+    '</h2><label>Choose a photo<input id="photo" type="file" accept="image/*"></label><label>Caption<textarea id="caption" rows="3" maxlength="400" placeholder="What made this stop memorable?">' +
+    clean(note.caption || "") +
+    "</textarea></label>" +
+    row(
+      "Shared recommendation",
+      goals[note.rating] || "Optional",
+      "Stop rating/" + k,
+    ) +
+    primary("Save stop", "Compose")
+  );
+}
+function walk(route) {
+  const walking = route === "Active" || route === "Paused";
+  const elapsed = app.walk
+    ? app.walk.elapsed + (app.walk.paused ? 0 : Date.now() - app.walk.start)
+    : 0;
+  return (
+    header(
+      route === "Summary"
+        ? "Walk complete"
+        : walking
+          ? "Your walk"
+          : "Plan a walk",
+      "Discover",
+      "Close",
+    ) +
+    atlas(app.plan || pathKeys) +
+    (walking
+      ? '<strong class="counter" id="clock">' +
+        clockText(elapsed) +
+        "</strong><small>Session timer · Simulated walking path</small>" +
+        segment([
+          [app.walk?.paused ? "Resume" : "Pause", "!pause"],
+          ["Log a stop", "Log"],
+          ["Finish", "!finish"],
+        ])
+      : route === "Summary"
+        ? metrics([
+            [clockText(app.elapsed || 0), "Duration"],
+            [(app.plan || pathKeys).length, "Stops"],
+            ["Private", "Audience"],
+          ]) + primary("Add memories", "!walkDraft")
+        : "<h2>Time outside</h2>" +
+          segment(
+            [15, 30, 45, 60].map((n) => [n + " min", "!minutes:" + n]),
+            [15, 30, 45, 60].indexOf(app.minutes),
+          ) +
+          primary("Start walk", "!start")) +
+    (app.plan || pathKeys).map((k) => placeRow(k)).join("")
+  );
+}
+const clockText = (ms) =>
+  [Math.floor(ms / 60000), Math.floor(ms / 1000) % 60]
+    .map((x) => String(x).padStart(2, "0"))
+    .join(":");
+setInterval(() => {
+  const clock = document.querySelector("#clock");
+  if (clock && app.walk && !app.walk.paused)
+    clock.textContent = clockText(
+      app.walk.elapsed + Date.now() - app.walk.start,
+    );
+}, 1000);
+function otherPage(route) {
+  const [name, up, ...parts] = flows[route] || flows.Discover;
+  const [label, target] = up.split(">");
+  return (
+    header(name, target, label) +
+    parts
+      .map((part) => {
+        const [type, ...rest] = part;
+        const [val, to] = rest.join("").split(">");
+        const [s, sub] = val.split("~");
+        if (type === "#") return "<h2>" + s + "</h2>";
+        if (type === ":") return "<p>" + s + "</p>";
+        if (type === "!") return primary(s, to);
+        if (type === "=")
+          return segment(
+            rest
+              .join("")
+              .split(";")
+              .map((x) => x.split(">")),
+            -1,
+          );
+        if (type === "M" || type === "W")
+          return atlas(pathKeys, true, "", type === "W");
+        if (type === "P" || type === "H") return hero(images[+s], to);
+        if (type === "G") return collage([...s].map((x) => images[+x]));
+        if (type === "%") {
+          const v = val.split("~");
+          return metrics([
+            [v[0], v[1]],
+            [v[2], v[3]],
+            [v[4], v[5]],
+          ]);
+        }
+        if (type === "?")
+          return '<input aria-label="' + s + '" placeholder="' + s + '">';
+        return row(
+          s,
+          sub || "",
+          to,
+          type === "@"
+            ? s.startsWith("Mira")
+              ? "mira"
+              : "alex"
+            : images[+type],
+          type === "@" ? "person" : "",
+        );
+      })
+      .join("")
+  );
+}
+function renderMobile(route) {
+  const [r, arg] = route.split("/");
+  const k = keys.includes(arg)
+    ? arg
+    : {
+        Bookshop: "books",
+        Gallery: "gallery",
+        Viewpoint: "coast",
+        "Book memory": "books",
+      }[r] || "cups";
+  const views = {
+    Activity: activity,
+    Cheers: activity,
+    Discover: discover,
+    Log: () => logPage(false),
+    Search: () => logPage(true),
+    World: () => world(arg),
+    Filters: () =>
+      header("Map filters", "World") +
+      ["All", ...Object.keys(categories)]
+        .map((c) =>
+          row(
+            c,
+            (app.mapType || "All") === c ? "Selected" : "Show on map",
+            "!filter:" + c,
+          ),
+        )
+        .join("") +
+      jump("District timeline", "Territory", "secondary"),
+    Rating: () => rating(k, false),
+    "Stop rating": () => rating(k, true),
+    Route: () =>
+      header("Coffee to the coast", "Activity") +
+      row("Mira Chen", "Saturday morning", "Profile", "mira", "person") +
+      atlas(pathKeys) +
+      metrics([
+        ["2.4 km", "Distance"],
+        ["46 min", "Walking"],
+        ["3", "Stops"],
+      ]) +
+      pathKeys
+        .map((x, i) =>
+          placeRow(x, placeLink(x), "Stop " + (i + 1) + " · " + types(x)),
+        )
+        .join("") +
+      primary(app.routeSaved ? "Remove saved walk" : "Save walk", "!saveWalk"),
+    Receipt: () =>
+      header("Visit recorded", "Activity", "Done") +
+      hero(k) +
+      "<h2>" +
+      titleOf(k) +
+      "</h2><p>Only you · " +
+      app.visits.filter((v) => v.place === k).length +
+      " visits</p>" +
+      row(
+        "How far would you go back?",
+        goals[app.ratings[k]] || "Optional private recommendation",
+        "Rating/" + k,
+      ) +
+      primary("See my map", "World/" + k),
+    Settings: () =>
+      otherPage("Settings") + jump("Try onboarding", "Welcome", "secondary"),
+    "People search": () =>
+      header("Find friends", "Friends") +
+      '<input id="people" placeholder="Search username"><section id="matches">' +
+      row("Mira Chen", "@mirawalks", "Profile", "mira", "person") +
+      "</section>",
+  };
+  let html;
+  if (["Compose", "Order", "Preview"].includes(r))
+    html = editor(r === "Preview");
+  else if (["Memory", "Photo", "Book memory"].includes(r)) html = memory(k);
+  else if (["Place", "Gallery", "Stop", "Bookshop", "Viewpoint"].includes(r))
+    html = locationPage(k);
+  else if (
+    ["Adventure", "Active", "Paused", "Summary", "Route preview"].includes(r)
+  )
+    html = walk(r);
+  else if (["Saved", "Favorites", "History"].includes(r)) html = archive(r);
+  else html = views[r] ? views[r]() : otherPage(r);
+  main.innerHTML =
+    '<section class="mobile">' +
+    html +
+    "</section>" +
+    passNav.replace('class="on"', "");
+  const section = main.querySelector(".mobile");
+  const tab = ["Rating", "Receipt", "Memory", "Preview", "Compose"].includes(r)
+    ? "Log"
+    : ["Route", "Place", "Saved"].includes(r)
+      ? "Activity"
+      : ["Search", "Adventure", "Mystery", "Active"].includes(r)
+        ? "Discover"
+        : r;
+  main
+    .querySelector(
+      'nav a[href="#' + (Object.hasOwn(flows, tab) ? tab : "Passport") + '"]',
+    )
+    ?.classList.add("current");
+  function save() {
+    localStorage.setItem(modelKey, JSON.stringify(app));
+  }
+  section.oninput = (e) => {
+    const value = e.target.value;
+    if (e.target.id === "lookup")
+      document.querySelector("#matches").innerHTML = visitRows(
+        keys.filter((x) =>
+          (titleOf(x) + " " + types(x))
+            .toLowerCase()
+            .includes(value.toLowerCase()),
+        ),
+        r === "Log",
+      );
+    if (e.target.id === "people")
+      document.querySelector("#matches").innerHTML =
+        "mira chen @mirawalks".includes(value.toLowerCase())
+          ? row("Mira Chen", "@mirawalks", "Profile", "mira", "person")
+          : "<p>No matches.</p>";
+    if (e.target.id === "tripName") app.title = value;
+    if (e.target.id === "caption") (app.notes[k] ??= {}).caption = value;
+    if (e.target.id === "audience") {
+      app.audience = value;
+      renderMobile(route);
+    }
+    save();
+  };
+  section.onchange = async (e) => {
+    if (e.target.id !== "photo" || !e.target.files.length) return;
+    try {
+      const bmp = await createImageBitmap(e.target.files[0]);
+      const c = document.createElement("canvas");
+      const scale = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
+      c.width = bmp.width * scale;
+      c.height = bmp.height * scale;
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      bmp.close();
+      (app.notes[k] ??= {}).photo = c.toDataURL("image/jpeg", 0.75);
+      save();
+      if (section.isConnected) renderMobile(route);
+    } catch {
+      e.target.insertAdjacentHTML(
+        "afterend",
+        "<small>Photo unavailable. Try a smaller file.</small>",
+      );
+    }
+  };
+  section.onclick = (e) => {
+    const control = e.target.closest("[data-do]");
+    if (!control) return;
+    const [cmd, v, n] = control.dataset.do.split(":");
+    let next = route;
+    switch (cmd) {
+      case "theme":
+        app.theme = v;
+        break;
+      case "pin":
+        next = "World/" + v;
+        break;
+      case "place":
+        next = placeLink(v);
+        break;
+      case "filter":
+        app.mapType = v === "All" ? null : v;
+        next = "World";
+        break;
+      case "layer":
+        app.savedLayer = v === "saved";
+        next = "World";
+        break;
+      case "list":
+        app.list = !app.list;
+        break;
+      case "save":
+        app.saved = app.saved.includes(v)
+          ? app.saved.filter((x) => x !== v)
+          : [v, ...app.saved];
+        break;
+      case "saveWalk":
+        app.routeSaved = !app.routeSaved;
+        break;
+      case "like":
+        app.liked = !app.liked;
+        break;
+      case "log":
+        app.visits.push({ place: v, time: Date.now() });
+        app.savedLayer = false;
+        app.mapType = null;
+        app.list = false;
+        next = "Receipt/" + v;
+        break;
+      case "rate": {
+        const dest = r === "Rating" ? app.ratings : (app.notes[v] ??= {});
+        const prop = r === "Rating" ? v : "rating";
+        if (n === "clear") delete dest[prop];
+        else dest[prop] = +n;
+        break;
+      }
+      case "remove":
+        app.draft = app.draft.filter((x) => x !== v);
+        break;
+      case "up": {
+        const i = app.draft.indexOf(v);
+        if (i > 0)
+          [app.draft[i], app.draft[i - 1]] = [app.draft[i - 1], app.draft[i]];
+        break;
+      }
+      case "add":
+        if (!app.draft.includes(v) && app.draft.length < 3) app.draft.push(v);
+        next = "Compose";
+        break;
+      case "publish":
+        if (!app.draft.length) return;
+        {
+          const id = 9 + app.shared.length;
+          app.shared.unshift({
+            id,
+            title: app.title?.trim() || "Harbor with friends",
+            photos: [...app.draft],
+            notes: Object.fromEntries(
+              app.draft.map((x) => [x, app.notes[x] || {}]),
+            ),
+            friends: app.audience === "Friends",
+            x: 30 + (id % 4) * 15,
+            y: 20 + (id % 3) * 18,
+            when: Date.now(),
+          });
+          app.title = "";
+          app.draft = [];
+          app.notes = {};
+          app.audience = "Only me";
+          next = "Passport/Outing/" + id;
+          break;
+        }
+      case "minutes":
+        app.minutes = +v;
+        app.plan = pathKeys.slice(0, Math.min(3, +v / 15));
+        break;
+      case "start":
+        app.walk = { elapsed: 0, start: Date.now(), paused: false };
+        next = "Active";
+        break;
+      case "pause":
+        if (!app.walk) return;
+        if (!app.walk.paused) app.walk.elapsed += Date.now() - app.walk.start;
+        app.walk.paused = !app.walk.paused;
+        app.walk.start = Date.now();
+        next = app.walk.paused ? "Paused" : "Active";
+        break;
+      case "finish":
+        if (app.walk)
+          app.elapsed =
+            app.walk.elapsed +
+            (app.walk.paused ? 0 : Date.now() - app.walk.start);
+        delete app.walk;
+        next = "Summary";
+        break;
+      case "walkDraft":
+        app.draft = [...(app.plan || pathKeys)];
+        next = "Compose";
+        break;
+    }
+    save();
+    if (next === route) renderMobile(route);
+    else location.hash = next;
+  };
+}

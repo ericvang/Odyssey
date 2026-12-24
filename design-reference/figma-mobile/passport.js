@@ -112,7 +112,7 @@ function journal(visible) {
   function tile(j, feature = false) {
     const subject = clean(j.title);
     return `<button class="${feature ? "feature" : "journalTile"}" data-do="open:${j.id}" aria-label="${subject}${j.private ? " · Only me" : ""}">
- <span class="journalImage">${picture(j.cover)}${j.private ? lock : ""}</span>
+ <span class="journalImage">${picture(j.notes?.[j.cover]?.photo || j.cover)}${j.private ? lock : ""}</span>
  <span class="journalCaption"><strong>${subject}</strong><small>${dates[j.id]} · ${j.photos.length} stops</small></span>
  </button>`;
   }
@@ -155,11 +155,18 @@ function renderPassport(route) {
         avatar: "mira",
       }
     : personal;
-  const visible = journeys
+  for (const trip of app.shared) {
+    dates[trip.id] = new Date(trip.when).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    });
+    towns[trip.id] = "North Harbor";
+  }
+  const visible = (mira ? journeys : [...app.shared, ...journeys])
     .map((j) => ({
       ...j,
       cover: j.photos[0],
-      private: !mira && [1, 4].includes(j.id),
+      private: !mira && (j.when ? !j.friends : [1, 4].includes(j.id)),
       ...(!mira && personal.edits[j.id]),
     }))
     .filter((j) => owner || !j.private);
@@ -177,7 +184,7 @@ function renderPassport(route) {
     "</header>";
   const listing = (j, i) =>
     action(
-      picture(j.cover) +
+      picture(j.notes?.[j.cover]?.photo || j.cover) +
         "<span>" +
         clean(j.title) +
         "<small>" +
@@ -205,7 +212,7 @@ function renderPassport(route) {
     html =
       header(jump("‹ Back", mode + "/Outing/" + index), "Edit Odyssey") +
       "<h1>" +
-      outing.title +
+      clean(outing.title) +
       '</h1><form id="editTrip"><label>Cover photo</label><section class="choices">' +
       outing.photos
         .map(
@@ -215,7 +222,7 @@ function renderPassport(route) {
             '" data-do="cover:' +
             key +
             '">' +
-            picture(key) +
+            picture(outing.notes?.[key]?.photo || key) +
             "</button>",
         )
         .join("") +
@@ -229,9 +236,9 @@ function renderPassport(route) {
         person.name,
         owner ? jump("Edit", mode + "/Manage/" + index) : "",
       ) +
-      picture(outing.cover, "cover") +
+      picture(outing.notes?.[outing.cover]?.photo || outing.cover, "cover") +
       "<h1>" +
-      outing.title +
+      clean(outing.title) +
       "</h1><small>" +
       outing.photos.length +
       " stops · " +
@@ -266,15 +273,19 @@ function renderPassport(route) {
             '<section class="stop" id="stop-' +
             key +
             '">' +
-            picture(key) +
+            picture(outing.notes?.[key]?.photo || key) +
             "<h2>" +
             (i + 1) +
             " · " +
             venues[key][0] +
             "</h2><small>" +
-            ["Worth a detour", "Plan a trip", "If nearby"][i] +
+            (outing.notes
+              ? goals[outing.notes[key]?.rating] || ""
+              : ["Worth a detour", "Plan a trip", "If nearby"][i]) +
             "</small><p>" +
-            venues[key][1] +
+            clean(
+              outing.notes ? outing.notes[key]?.caption || "" : venues[key][1],
+            ) +
             "</p>" +
             (mira
               ? jump(
@@ -312,7 +323,7 @@ function renderPassport(route) {
         ? "<small>Asking about " +
           venues[stopContext][0] +
           " · " +
-          outing.title +
+          clean(outing.title) +
           "</small>"
         : "") +
       '<form class="chat"><input name="body" maxlength="600" required aria-label="Message" placeholder="Write a message"><button class="primary">Send</button></form>';
@@ -361,7 +372,7 @@ function renderPassport(route) {
             .map(
               (j, i) =>
                 '<button aria-label="' +
-                j.title +
+                clean(j.title) +
                 '" class="pin" style="left:' +
                 j.x +
                 "%;top:" +
