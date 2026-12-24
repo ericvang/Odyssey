@@ -13,6 +13,9 @@ const categories = ['Culture', 'Outdoors', 'Coffee'];
 const state = JSON.parse(localStorage.odysseyStudy || '{}');
 state.visits ??= [];
 state.saved ??= [];
+state.routes ??= [];
+state.savedRoutes ??= [];
+state.routeDraft ??= {title:"",stops:[]};
 let filter = categories[state.interest] || 'All';
 let layer = 'Visited';
 let mysteryId;
@@ -32,6 +35,7 @@ function notify(message){
   noticeTimer = setTimeout(()=>document.querySelector('#notice').textContent='',4200);
 }
 function navigate(page){
+  if(page!=='Compose')stopTracking();
   if(location.hash === '#'+page) render();
   else location.hash = page;
 }
@@ -67,9 +71,9 @@ function logRows(){
 }
 function passport(){
   const visits=[...state.visits].reverse();
-  return intro('Passport')+'<h2>'+new Set(visits.map(v=>v.i)).size+' places explored</h2><p class="sub">'+visits.length+' recorded visits · Private history</p>'+
+  return intro('Passport')+(state.savedRoutes.includes('harbor')&&!state.blocked&&state.friend!==false?'<h3>Saved route</h3>'+routeCard(sampleRoute):'')+state.routes.filter(r=>!r.shared).map(r=>'<h3>Private route · '+safeText(r.title)+'</h3>'+outingMap(r)).join('')+'<h2>'+new Set(visits.map(v=>v.i)).size+' places explored</h2><p class="sub">'+visits.length+' recorded visits · Private history</p>'+
     (visits.length?visits.map(v=>row(v.i,'place:'+v.i,new Date(v.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · '+v.visibility,'↗')).join(''):'<p class="empty">Log your first visit to start your passport.</p>')+
-    '<div class="actions">'+button('Friends’ activity','friends','text')+'</div>';
+    '<div class="actions">'+button('Friends’ activity','allActivity','text')+'</div>';
 }
 function world(){
   const items=layer==='Saved'?state.saved:[...new Set(state.visits.map(v=>v.i))];
@@ -78,21 +82,31 @@ function world(){
     (items.length?items.map(i=>row(i,'place:'+i,places[i][2],'↗')).join(''):'<p class="empty">Your '+layer.toLowerCase()+' places will appear here.</p>');
 }
 function render(){
-  const route=location.hash.slice(1)||'Discover';
-  const content={Discover:discover,Passport:passport,World:world,Log:()=>intro('Log a visit')+'<p class="sub">Choose the place you visited. Each log is private.</p><label>Search places<input type="search" id="search" placeholder="Name, interest or street"></label><div id="results">'+logRows()+'</div>',
+  const route=location.hash.slice(1)||'Activity';
+  const content={Activity:activity,Compose:()=>routeComposer(false),Preview:()=>routeComposer(state.routeDraft.stops.length>=2),Discover:discover,Passport:passport,World:world,Log:()=>intro('Log')+button('Connect stops into a route','compose','primary')+'<p class="sub">Choose the place you visited. Each log is private.</p><label>Search places<input type="search" id="search" placeholder="Name, interest or street"></label><div id="results">'+logRows()+'</div>',
     Mystery:()=>{if(mysteryId===undefined)pickMystery();return detail(mysteryId,true)},
     Friends:()=>back()+intro('Friends’ activity')+(state.blocked||state.friend===false?'<p class="empty">Your friends’ shared discoveries will appear here.</p>':'<p class="sub">Mira discovered Alder Books</p>'+row(0,'place:0',meta(0),'↗')+button(state.saved.includes(0)?'Saved ✓':'Save destination','save:0','text'))};
   main.innerHTML=/^Place-[0-5]$/.test(route)?detail(Number(route.at(-1)),false):(content[route]||discover)();
-  document.querySelector('nav').innerHTML=['Discover','World','Passport'].map(t=>'<button data-page="'+t+'" aria-current="'+(route===t?'page':'false')+'">'+t+'</button>').join('');
+  document.querySelector('nav').innerHTML=['Activity','Discover','Log','World','Passport'].map(t=>'<button data-page="'+t+'" aria-current="'+((route===t||(t==='Log'&&['Preview','Compose'].includes(route)))?'page':'false')+'">'+icon(t)+'<span>'+t+'</span></button>').join('');
   document.title='Odyssey · '+route.split('-')[0];
 }
-document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;document.querySelector('#results').innerHTML=logRows();}});
+document.addEventListener('input',e=>{if(e.target.id==='routeTitle'){state.routeDraft.title=e.target.value;persist()}if(e.target.id==='search'){query=e.target.value;document.querySelector('#results').innerHTML=logRows();}});
 document.addEventListener('click',e=>{
   const target=e.target.closest('button');if(!target)return;
   if(target.dataset.page){query='';navigate(target.dataset.page);return;}
   const [action,value]=(target.dataset.action||'').split(':');
   const i=Number(value);
   switch(action){
+    case 'track':startTracking();break;
+    case 'stopTrack':stopTracking();render();break;
+    case 'discardTrace':stopTracking();delete state.routeDraft.trace;persist();render();break;
+    case 'compose':navigate('Compose');break;
+    case 'addStop':if(!state.routeDraft.stops.includes(i))state.routeDraft.stops.push(i);persist();render();break;
+    case 'removeStop':state.routeDraft.stops.splice(i,1);persist();render();break;
+    case 'preview':navigate('Preview');break;
+    case 'publish':if(state.routeDraft.stops.length<2)break;state.routes.push({id:crypto.randomUUID(),author:'You',title:state.routeDraft.title.trim()||'My harbor walk',stops:state.routeDraft.stops,trace:state.routeDraft.trace,shared:true});state.routeDraft={title:'',stops:[]};persist();navigate('Activity');notify('Route shared in demo');break;
+    case 'unshare':{const r=state.routes.find(r=>r.id===value);if(r)r.shared=false;persist();render();break}
+    case 'bookmark':state.savedRoutes=state.savedRoutes.includes(value)?state.savedRoutes.filter(id=>id!==value):[...state.savedRoutes,value];persist();render();break;
     case 'filter':filter=value;state.interest=categories.indexOf(value);persist();render();break;
     case 'mystery':pickMystery();navigate('Mystery');break;
     case 'skip':pickMystery();render();break;
@@ -103,9 +117,10 @@ document.addEventListener('click',e=>{
     case 'log':state.visits.push({i,t:Date.now(),visibility:'Only me',status:'Saved in demo',reaction:'',note:''});if(state.outing===i)delete state.outing;persist();navigate('Discover');notify(places[i][0]+' · Visit logged privately');break;
     case 'save':state.saved=state.saved.includes(i)?state.saved.filter(n=>n!==i):[...state.saved,i];persist();render();break;
     case 'layer':layer=value;render();break;
+    case 'allActivity':navigate('Activity');break;
     case 'friends':navigate('Friends');break;
     case 'back':if(history.state?.atlas)history.back();else navigate('Discover');break;
   }
 });
-window.addEventListener('hashchange',()=>{history.replaceState({atlas:true},'');render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{stopTracking();history.replaceState({atlas:true},'');render();window.scrollTo(0,0)});
 render();
