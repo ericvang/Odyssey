@@ -63,8 +63,12 @@ function rankRevealSummary(key) {
   const detail = pending
     ? "Finish your comparisons anytime in Ranks."
     : sameTier.length === 1
-      ? "Your first place in this tier."
-      : "Overall, out of " + order.length + " places.";
+      ? "Your first place in this tier · #1"
+      : "#" +
+        (sameTier.indexOf(key) + 1) +
+        " of " +
+        sameTier.length +
+        " in this tier.";
   const neighbors = order
     .slice(start, i + 2)
     .map((x, offset) =>

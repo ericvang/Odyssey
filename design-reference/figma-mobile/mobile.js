@@ -65,12 +65,13 @@ const streets = {
   vinyl: "Kite Alley",
   press: "Museum Row",
 };
-const allKeys=extendCatalog()
+const allKeys = extendCatalog();
 function suggestions() {
   if (app.theme === "Local") return localPicks;
   return categories[app.theme] || ["cups", "books", "coast", "gallery"];
 }
-const types = (k) => locations[k]?.type ||
+const types = (k) =>
+  locations[k]?.type ||
   Object.keys(categories).find((c) => categories[c].includes(k));
 const titleOf = (k) => venues[k][0];
 const placeLink = (k) => "Place/" + k;
@@ -328,7 +329,23 @@ function discover() {
   );
 }
 function locationPage(k) {
- if(locations[k].type)return header(types(k),"World/"+k,"Map")+hero(k)+"<h2>"+titleOf(k)+"</h2><p>"+streets[k]+"</p>"+placeRow(k,"Rating/"+k,goals[app.ratings[k]]||"Rate this place")+action(app.saved.includes(k)?"Saved ✓":"Want to Go","save:"+k,"secondary")+primary("Log a private visit","!log:"+k)
+  if (locations[k].type)
+    return (
+      header(types(k), "World/" + k, "Map") +
+      hero(k) +
+      "<h2>" +
+      titleOf(k) +
+      "</h2><p>" +
+      streets[k] +
+      "</p>" +
+      placeRow(k, "Rating/" + k, goals[app.ratings[k]] || "Rate this place") +
+      action(
+        app.saved.includes(k) ? "Saved ✓" : "Want to Go",
+        "save:" + k,
+        "secondary",
+      ) +
+      primary("Log a private visit", "!log:" + k)
+    );
 
   const saved = app.saved.includes(k);
   const count = app.visits.filter((v) => v.place === k).length;
@@ -386,7 +403,9 @@ function visitRows(list, log) {
           log ? "!log:" + k : placeLink(k),
           types(k) +
             " · " +
-            (log ? "Log privately" : goals[app.ratings[k]] || locations[k].area),
+            (log
+              ? "Log privately"
+              : goals[app.ratings[k]] || locations[k].area),
         ),
       )
       .join("") || "<p>No places found. Try another name.</p>"
@@ -443,7 +462,9 @@ function logPage(search) {
         "<section><h2>" +
         titleOf(first) +
         "</h2><small>" +
-        streets[first] + (locations[first].type?"":" · North Harbor")+"</small><small>" +
+        streets[first] +
+        (locations[first].type ? "" : " · North Harbor") +
+        "</small><small>" +
         types(first) +
         "</small></section></section>" +
         primary("Log " + titleOf(first) + " privately", "!log:" + first)) +
@@ -463,10 +484,15 @@ function logPage(search) {
     "<small>Sample locations · No live GPS</small>"
   );
 }
-function rating(k, shared) {
+function ratingReturn(k, route) {
+  const origin = route.split("/")[2];
+  if (origin === "Receipt") return "Receipt/" + k;
+  return ["World", "Visited", "Picks"].includes(origin) ? origin : placeLink(k);
+}
+function rating(k, shared, back = placeLink(k)) {
   const value = shared ? app.notes[k]?.rating : app.ratings[k];
   return (
-    header("Your take", shared ? "Memory/" + k : placeLink(k), "Done") +
+    header("Your take", shared ? "Memory/" + k : back, "Done") +
     placeRow(k, placeLink(k), shared ? "Shown in this Odyssey" : "Only you") +
     "<h2>How far would you go back?</h2><p>What would you tell a friend with a free afternoon?</p>" +
     goals
@@ -934,7 +960,8 @@ function renderMobile(route) {
     Discover: discover,
     Log: () => logPage(false),
     Search: () => logPage(true),
-    World: () => worldScreen(),Visited: visitedScreen,
+    World: () => worldScreen(),
+    Visited: visitedScreen,
     Filters: () =>
       header("Map filters", "World") +
       ["All", ...Object.keys(categories)]
@@ -947,7 +974,7 @@ function renderMobile(route) {
         )
         .join("") +
       jump("District timeline", "Territory", "secondary"),
-    Rating: () => rating(k, false),
+    Rating: () => rating(k, false, ratingReturn(k, route)),
     "Stop rating": () => rating(k, true),
     Route: () =>
       header("Coffee to the coast", "Activity") +
@@ -1013,21 +1040,19 @@ function renderMobile(route) {
     "</section>" +
     passNav.replace('class="on"', "");
   const section = main.querySelector(".mobile");
-  if(r==="World"||r==="Visited")mountWorld(r,arg)
-  const tab = r==="Visited"?"World":[
-    "Rank",
-    "Rating",
-    "Receipt",
-    "Memory",
-    "Preview",
-    "Compose",
-  ].includes(r)
-    ? "Log"
-    : ["Route", "Place", "Saved"].includes(r)
-      ? "Activity"
-      : ["Search", "Adventure", "Mystery", "Active"].includes(r)
-        ? "Discover"
-        : r;
+  if (r === "World" || r === "Visited") mountWorld(r, arg);
+  const tab =
+    r === "Visited"
+      ? "World"
+      : ["Rank", "Rating", "Receipt", "Memory", "Preview", "Compose"].includes(
+            r,
+          )
+        ? "Log"
+        : ["Route", "Place", "Saved"].includes(r)
+          ? "Activity"
+          : ["Search", "Adventure", "Mystery", "Active"].includes(r)
+            ? "Discover"
+            : r;
   main
     .querySelector(
       'nav a[href="#' + (Object.hasOwn(flows, tab) ? tab : "Passport") + '"]',
@@ -1192,7 +1217,7 @@ function renderMobile(route) {
         break;
       case "maplog":
       case "log":
-        section.inert=true;
+        section.inert = true;
         app.visits.push({ place: v, time: Date.now() });
         if (app.walk && (app.plan || pathKeys).includes(v)) {
           const logged = (app.walk.logged ??= []);
@@ -1201,7 +1226,7 @@ function renderMobile(route) {
         app.savedLayer = false;
         app.mapType = null;
         app.list = false;
-        next = cmd==="maplog"?"Rating/"+v+"/World":"Receipt/" + v;
+        next = cmd === "maplog" ? "Rating/" + v + "/World" : "Receipt/" + v;
         break;
       case "rate": {
         const dest = r === "Rating" ? app.ratings : (app.notes[v] ??= {});
@@ -1214,14 +1239,7 @@ function renderMobile(route) {
             refreshRanks();
           } else {
             section.inert = true;
-            next = startArena(
-              v,
-              route.endsWith("/Receipt")
-                ? "Receipt/" + v
-                : ["World", "Visited"].includes(route.split("/")[2])
-                  ? route.split("/")[2]
-                  : placeLink(v),
-            );
+            next = startArena(v, ratingReturn(v, route));
           }
         }
         break;
