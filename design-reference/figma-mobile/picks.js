@@ -78,8 +78,16 @@ function picksPage(friend) {
               "pickLink",
             )
           : jump(
-              i < 2 ? "Edit" : "Compare",
-              i < 2 ? "Rating/" + k : "Duel/" + k,
+              app.ranks?.[k]?.isCalibrated === false
+                ? "Finish ranking"
+                : i < 2
+                  ? "Edit"
+                  : "Compare",
+              app.ranks?.[k]?.isCalibrated === false
+                ? "Rank/" + k
+                : i < 2
+                  ? "Rating/" + k
+                  : "Duel/" + k,
               "pickLink",
             )) +
         "</section>"

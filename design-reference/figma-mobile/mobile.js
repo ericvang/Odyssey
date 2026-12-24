@@ -809,6 +809,7 @@ function renderMobile(route) {
         "Book memory": "books",
       }[r] || "cups";
   const views = {
+    Rank: () => comparisonArena(k),
     Picks: () => picksPage(arg === "Mira"),
     Duel: () => duelPage(arg),
     Plan: () =>
@@ -1007,7 +1008,7 @@ function renderMobile(route) {
       row(
         "How far would you go back?",
         goals[app.ratings[k]] || "Optional private recommendation",
-        "Rating/" + k,
+        "Rating/" + k + "/Receipt",
       ) +
       (app.walk
         ? primary("Continue walk", app.walk.paused ? "Paused" : "Active")
@@ -1040,7 +1041,14 @@ function renderMobile(route) {
     "</section>" +
     passNav.replace('class="on"', "");
   const section = main.querySelector(".mobile");
-  const tab = ["Rating", "Receipt", "Memory", "Preview", "Compose"].includes(r)
+  const tab = [
+    "Rank",
+    "Rating",
+    "Receipt",
+    "Memory",
+    "Preview",
+    "Compose",
+  ].includes(r)
     ? "Log"
     : ["Route", "Place", "Saved"].includes(r)
       ? "Activity"
@@ -1112,8 +1120,14 @@ function renderMobile(route) {
     const [cmd, v, n] = control.dataset.do.split(":");
     let next = route;
     switch (cmd) {
+      case "vote":
+        return vote(section, control, v, route);
+      case "retry":
+        next = startArena(v, "Picks");
+        break;
       case "prefer":
         prefer(v, n);
+        refreshRanks();
         next = "Picks";
         break;
       case "localWalk":
@@ -1220,8 +1234,20 @@ function renderMobile(route) {
         if (n === "clear") delete dest[prop];
         else dest[prop] = +n;
         if (r === "Rating") {
-          app.order = app.order?.filter((x) => x !== v);
-          app.order = revisitOrder();
+          if (n === "clear") {
+            app.order = revisitOrder();
+            refreshRanks();
+          } else {
+            section.inert = true;
+            next = startArena(
+              v,
+              route.endsWith("/Receipt")
+                ? "Receipt/" + v
+                : ["World", "Visited"].includes(route.split("/")[2])
+                  ? route.split("/")[2]
+                  : placeLink(v),
+            );
+          }
         }
         break;
       }
