@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width, initial-scale=1"
-  /><title>Odyssey · Odysseys</title>
+  /><title>Odyssey · Activity</title>
   <style>
     body {
       font: 15px Arial;
@@ -89,6 +89,7 @@
     }
     function show() {
       const route = decodeURIComponent(location.hash.slice(1)) || "Activity";
+      document.title="Odyssey · "+route.split("/")[0];
       disposeWorld?.();
       if (!route.startsWith("Rank/")) arena = undefined;
       if (renderPassport(route)) return;
@@ -116,6 +117,8 @@
   <script src="friends.js"></script>
   <link rel="stylesheet" href="library.css" />
   <script src="library.js"></script>
+  <link rel="stylesheet" href="finish.css" />
+  <script src="finish.js"></script>
   <script src="mobile.js"></script>
   <script>
     show();

@@ -1,0 +1,71 @@
+main{
+ --ink:#171719;--secondary:#62636a;--orange:#df481c;--line:#e8e9eb;--surface:#f4f5f6;
+ --radius:13px;--field:48px;
+ font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+ -webkit-font-smoothing:antialiased;
+}
+main :is(button,a,input,textarea,select){-webkit-tap-highlight-color:transparent}
+main :is(button,a,input,textarea,select):focus-visible{outline:2px solid #af3810;outline-offset:2px}
+main :is(h1,h2,.row span,.listing span,.bubble){overflow-wrap:anywhere}
+main :is(.pass,.mobile){scroll-padding-top:72px}
+main .pass header,.mobile>header,.circle>header{
+ position:sticky;top:0;z-index:5;background:white;min-height:68px;padding:8px 0;
+ border-bottom:1px solid var(--line);margin-bottom:16px;
+}
+.pass header strong{font-size:18px;text-align:center}
+.mobile>header h1,.circle>header h1{font-size:28px;font-weight:720;letter-spacing:-1.05px}
+.mobile>header a,.pass header a,.circle>header a{font-size:14px;font-weight:580;color:#42434a;gap:6px}
+.mobile>header,.circle>header{gap:12px}
+main .glyph{flex:none}
+.mobile :is(.row,.choice),.pass .listing{text-align:left;border-bottom-color:var(--line)}
+.mobile .row{font-size:15px}
+.mobile .row span{min-width:0;letter-spacing:-.23px}
+.mobile .row small,.mobile .choice small,.pass small{letter-spacing:0;font-size:13px;color:var(--secondary)}
+.mobile .row>b{color:#76787e}
+.mobile .row[aria-pressed=true]>b,.mobile .row[data-do^="add:"]>b{background:var(--surface);border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
+.mobile .row[aria-pressed=true]>b{background:var(--ink);color:white}
+.mobile .row img:not(.person img){border-radius:12px}
+main :is(.mobile,.pass) :is(.primary,.secondary,.full){border-radius:var(--radius);min-height:var(--field);font-size:15px;font-weight:620;letter-spacing:-.18px}
+main .pass .buttons>*{min-height:44px;font-size:14px;border-radius:12px}
+main .pass .tabs button,main .pass .tabs a{font-size:14px}
+main .pass header+.cover{margin-top:0}
+main .pass .identity{margin-top:0}
+main .mobile .standaloneSaved{padding:0;overflow:visible}
+main .pass .mapview{background:var(--surface)}
+main .pass .choices [aria-pressed=true]{outline-color:var(--orange)}
+.pass .stop{border-top:1px solid var(--line);padding-top:18px}
+.pass .stop a{font-size:14px;text-decoration:underline;text-underline-offset:4px}
+main .pass .hint{font-size:13px;border-radius:12px;background:var(--surface)}
+.pass .chat input{background:var(--surface);border-color:transparent}
+.pass .chat .primary{padding:0 17px}
+.pass:has(form.chat){display:flex;flex-direction:column;padding-bottom:0}
+.pass:has(form.chat)>*{flex-shrink:0}
+.pass:has(form.chat) .hint{margin:0 0 auto}
+.pass:has(form.chat) .chat{border-top:1px solid var(--line);margin-top:12px}
+main .pass .bubble{background:#f1f2f4}
+.pass .bubble .listing{border-bottom:1px solid #d9dbdf;margin-bottom:9px}
+main .pass :is(input,select,textarea),.mobile>label :is(input,select,textarea),.mobile form :is(input,select,textarea){border-radius:12px;border-color:var(--line);background:var(--surface);line-height:1.35;font-family:inherit;font-size:16px;font-weight:400;min-height:var(--field)}
+.mobile label,.pass label{font-size:14px;font-weight:600}
+main label.photoPicker,main .searchBar{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:10px;font-size:15px;min-height:var(--field);margin:12px 0 16px;padding:0 14px;background:var(--surface);border-radius:12px;color:#54555b;font-weight:450}
+main .searchBar input{padding:10px 0;margin:0;background:none;border:none;font-size:16px;min-width:0;outline:none}
+main .searchBar:focus-within,main .photoPicker:focus-within{outline:2px solid var(--ink)}
+main label.photoPicker{justify-content:center;color:var(--ink);font-weight:600;cursor:pointer}
+main label.photoPicker input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.pass input::file-selector-button{border:none;border-radius:9px;padding:7px;background:white;color:var(--ink)}
+.mobile> .segment{gap:6px;margin:15px 0;border:none;padding:0}
+.mobile> .segment>*{flex:1 0 auto;min-height:44px;color:#303037;border:0;background:var(--surface);padding:0 8px;border-radius:11px}
+.mobile> .segment .selected{background:var(--ink);color:#fff}
+.mobile .interests{gap:7px}
+.mobile .interests button{border-radius:20px;min-height:38px;font-weight:550}
+.mobile .statusMark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:var(--surface);margin:20px 0 14px}
+.mobile .statusMark svg{width:23px;height:23px}
+.mobile[data-screen^="Delete"] .statusMark,.mobile[data-screen^="Delete"] .primary{color:#a42d1c;background:#fff0ed}
+.mobile[data-screen="Receipt"] h1{display:flex;align-items:center;gap:9px}
+.mobile[data-screen="Receipt"] h1 svg{background:var(--ink);color:white;border-radius:50%;padding:4px;width:26px;height:26px}
+main nav{padding-top:3px}
+main nav a{font-size:11px;font-weight:550;color:#575960}
+main nav :is(a.current,a.on){font-weight:700;color:#b63c14}
+@media(prefers-reduced-motion:no-preference){
+main :is(button,a){transition:background-color .15s,color .15s,opacity .15s}
+main :is(.row,.primary,.secondary,.listing,.buttons>a):active{opacity:.68}
+}

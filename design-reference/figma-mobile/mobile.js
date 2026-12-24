@@ -515,21 +515,11 @@ function rating(k, shared, back = placeLink(k)) {
       )
       .join("") +
     (!shared && value != null ? primary("View my ranking", "Picks") : "") +
-    action("Clear recommendation", "rate:" + k + ":clear", "secondary")
+    (value!=null?action("Clear recommendation", "rate:" + k + ":clear", "secondary"):"")
   );
 }
 function archive(route) {
-  if (route === "Saved")
-    return (
-      header("Saved", "World", "Map") +
-      (app.routeSaved
-        ? pathPreview(pathKeys, "Route", "Coffee to the coast")
-        : "") +
-      (app.saved.length
-        ? visitRows(app.saved, false)
-        : "<p>Tap Save place on a stop to keep it here.</p>") +
-      primary("Find a place", "Discover")
-    );
+  if (route === "Saved") return header("Saved","Activity","Activity")+'<section class="activityPanel standaloneSaved">'+savedPanel()+"</section>";
   if (route === "Favorites")
     return (
       header("Worth the trip", "Collections") +
@@ -574,6 +564,8 @@ function odysseyTitle() {
   );
 }
 function editor(preview) {
+ if(preview&&!app.draft.length)return header("Review Odyssey","Log","Close")+collage(["books","cups","coast"])+"<h2>Where did you go?</h2><p>Add your first stop to start an Odyssey. You can choose a cover and who sees it before sharing.</p>"+primary("Add a stop","Compose")
+
   return (
     header(
       preview ? "Review Odyssey" : "New Odyssey",
@@ -587,7 +579,7 @@ function editor(preview) {
       : '<label>Odyssey title<input id="tripName" maxlength="50" value="' +
         clean(app.title || "") +
         '" placeholder="Name your Odyssey"></label>') +
-    (app.draft.length ? atlas(app.draft) : "<p>Select your first stop.</p>") +
+    (app.draft.length ? atlas(app.draft) : "<small>Choose up to three stops in the order you visited.</small>") +
     app.draft
       .map((k, i) => {
         const m = app.notes[k] || {};
@@ -921,7 +913,7 @@ function renderMobile(route) {
         .map((c) =>
           row(
             c,
-            (app.mapType || "All") === c ? "Selected" : "Show on map",
+            (mapModes.World?.filter || "All") === c ? "Selected" : "Show on map",
             "!filter:" + c,
           ),
         )
@@ -996,30 +988,7 @@ function renderMobile(route) {
     ? bindActivity(section)
     : null;
   if (social != null) bindFriends(section, r);
-  const tab =
-    social != null || updateActivity
-      ? "Activity"
-      : r === "Visited"
-        ? "World"
-        : [
-              "Rank",
-              "Rating",
-              "Receipt",
-              "Memory",
-              "Preview",
-              "Compose",
-            ].includes(r)
-          ? "Log"
-          : ["Route", "Place", "Saved"].includes(r)
-            ? "Activity"
-            : ["Search", "Adventure", "Mystery", "Active"].includes(r)
-              ? "Discover"
-              : r;
-  main
-    .querySelector(
-      'nav a[href="#' + (Object.hasOwn(flows, tab) ? tab : "Passport") + '"]',
-    )
-    ?.classList.add("current");
+  finishScreen(section,r,social!=null||updateActivity);
   function save() {
     localStorage.setItem(modelKey, JSON.stringify(app));
   }
@@ -1049,6 +1018,12 @@ function renderMobile(route) {
     }
     save();
   };
+  if(r==="Search"&&pendingQuery){
+ const input=section.querySelector("#lookup")
+ input.value=pendingQuery
+ pendingQuery=""
+ input.dispatchEvent(new Event("input",{bubbles:true}))
+ }
   section.onchange = async (e) => {
     if (e.target.id !== "photo" || !e.target.files.length) return;
     try {
@@ -1152,6 +1127,7 @@ function renderMobile(route) {
         break;
       case "filter":
         app.mapType = v === "All" ? null : v;
+        mapModes.World={center:[47.611,-122.336],zoom:13,...mapModes.World,filter:v,pin:null,snap:1};
         next = "World";
         break;
       case "layer":
