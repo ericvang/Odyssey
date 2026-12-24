@@ -89,7 +89,7 @@
     }
     function show() {
       const route = decodeURIComponent(location.hash.slice(1)) || "Activity";
-      document.title="Odyssey · "+route.split("/")[0];
+      document.title = "Odyssey · " + route.split("/")[0];
       disposeWorld?.();
       if (!route.startsWith("Rank/")) arena = undefined;
       if (renderPassport(route)) return;

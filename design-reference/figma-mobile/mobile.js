@@ -306,8 +306,12 @@ function discover() {
           "lake",
         )
       : "") +
-    hero(app.theme === "All" ? "lake" : matches[0], "Mystery") +
-    row("Mystery walk", "Start with a clue · Reveal when ready", "Mystery") +
+    photoLead(
+      app.theme === "All" ? "lake" : matches[0],
+      "Mystery walk",
+      "Start with a clue · Reveal when ready",
+      "Mystery",
+    ) +
     row("Plan an Odyssey", "Choose time and interests", "Adventure") +
     (app.theme === "Local" ? "" : "<h2>Within walking distance</h2>") +
     (app.theme === "Local" ? [] : matches)
@@ -433,17 +437,7 @@ function logPage(search) {
     );
   return (
     header("Log a visit", "Privacy", "Only me") +
-    (plan.length
-      ? row(
-          app.walk.paused ? "Paused walk" : "Your walk",
-          done.length +
-            " of " +
-            plan.length +
-            " stops logged · " +
-            plan.map(titleOf).join(" → "),
-          app.walk.paused ? "Paused" : "Active",
-        )
-      : "") +
+    (plan.length ? logPlan(plan, done) : "") +
     input +
     '<section id="matches"><small>' +
     reason +
@@ -515,11 +509,19 @@ function rating(k, shared, back = placeLink(k)) {
       )
       .join("") +
     (!shared && value != null ? primary("View my ranking", "Picks") : "") +
-    (value!=null?action("Clear recommendation", "rate:" + k + ":clear", "secondary"):"")
+    (value != null
+      ? action("Clear recommendation", "rate:" + k + ":clear", "secondary")
+      : "")
   );
 }
 function archive(route) {
-  if (route === "Saved") return header("Saved","Activity","Activity")+'<section class="activityPanel standaloneSaved">'+savedPanel()+"</section>";
+  if (route === "Saved")
+    return (
+      header("Saved", "Activity", "Activity") +
+      '<section class="activityPanel standaloneSaved">' +
+      savedPanel() +
+      "</section>"
+    );
   if (route === "Favorites")
     return (
       header("Worth the trip", "Collections") +
@@ -564,7 +566,13 @@ function odysseyTitle() {
   );
 }
 function editor(preview) {
- if(preview&&!app.draft.length)return header("Review Odyssey","Log","Close")+collage(["books","cups","coast"])+"<h2>Where did you go?</h2><p>Add your first stop to start an Odyssey. You can choose a cover and who sees it before sharing.</p>"+primary("Add a stop","Compose")
+  if (preview && !app.draft.length)
+    return (
+      header("Review Odyssey", "Log", "Close") +
+      collage(["books", "cups", "coast"]) +
+      "<h2>Where did you go?</h2><p>Add your first stop to start an Odyssey. You can choose a cover and who sees it before sharing.</p>" +
+      primary("Add a stop", "Compose")
+    );
 
   return (
     header(
@@ -579,7 +587,9 @@ function editor(preview) {
       : '<label>Odyssey title<input id="tripName" maxlength="50" value="' +
         clean(app.title || "") +
         '" placeholder="Name your Odyssey"></label>') +
-    (app.draft.length ? atlas(app.draft) : "<small>Choose up to three stops in the order you visited.</small>") +
+    (app.draft.length
+      ? atlas(app.draft)
+      : "<small>Choose up to three stops in the order you visited.</small>") +
     app.draft
       .map((k, i) => {
         const m = app.notes[k] || {};
@@ -913,7 +923,9 @@ function renderMobile(route) {
         .map((c) =>
           row(
             c,
-            (mapModes.World?.filter || "All") === c ? "Selected" : "Show on map",
+            (mapModes.World?.filter || "All") === c
+              ? "Selected"
+              : "Show on map",
             "!filter:" + c,
           ),
         )
@@ -958,8 +970,26 @@ function renderMobile(route) {
         ? primary("Continue walk", app.walk.paused ? "Paused" : "Active")
         : "") +
       primary("See my map", "World/" + k),
-    Settings: () =>
-      otherPage("Settings") + jump("Try onboarding", "Welcome", "secondary"),
+    Settings: settingsView,
+    Identity: interestSummary,
+    Welcome: startView,
+    "First visit": () =>
+      header("Welcome, " + personal.name.split(" ")[0], "Friends", "Friends") +
+      photoLead(
+        "coast",
+        "Your first Odyssey",
+        "Choose a starting point",
+        "Discover",
+      ) +
+      row("Find friends", "See where your circle goes", "People search") +
+      row("Explore World", "Browse places by city", "World") +
+      primary("Log my first place", "Log"),
+    Tracking: () =>
+      header("Path recording", "Compose", "Cancel") +
+      atlas(app.plan || pathKeys) +
+      "<h2>Start a walk?</h2><p>This preview times your walk and connects selected stops. It doesn’t record GPS coordinates.</p>" +
+      primary("Start walk", "!start") +
+      jump("Use stops only", "Compose", "secondary"),
   };
   const social = friendsView(
     (app.blocked || app.removed) && r === "Route" ? "Friends" : r,
@@ -988,7 +1018,7 @@ function renderMobile(route) {
     ? bindActivity(section)
     : null;
   if (social != null) bindFriends(section, r);
-  finishScreen(section,r,social!=null||updateActivity);
+  finishScreen(section, r, social != null || updateActivity);
   function save() {
     localStorage.setItem(modelKey, JSON.stringify(app));
   }
@@ -1018,12 +1048,12 @@ function renderMobile(route) {
     }
     save();
   };
-  if(r==="Search"&&pendingQuery){
- const input=section.querySelector("#lookup")
- input.value=pendingQuery
- pendingQuery=""
- input.dispatchEvent(new Event("input",{bubbles:true}))
- }
+  if (r === "Search" && pendingQuery) {
+    const input = section.querySelector("#lookup");
+    input.value = pendingQuery;
+    pendingQuery = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
   section.onchange = async (e) => {
     if (e.target.id !== "photo" || !e.target.files.length) return;
     try {
@@ -1127,7 +1157,14 @@ function renderMobile(route) {
         break;
       case "filter":
         app.mapType = v === "All" ? null : v;
-        mapModes.World={center:[47.611,-122.336],zoom:13,...mapModes.World,filter:v,pin:null,snap:1};
+        mapModes.World = {
+          center: [47.611, -122.336],
+          zoom: 13,
+          ...mapModes.World,
+          filter: v,
+          pin: null,
+          snap: 1,
+        };
         next = "World";
         break;
       case "layer":

@@ -67,18 +67,20 @@ const clean = (value) =>
         c
       ],
   );
-const picture = (key, cls = "") => locations[key]?.type ? destinationImage(key,cls):
-  '<img class="' +
-  cls +
-  '" src="' +
-  (key.startsWith("data:image/jpeg;base64,")
-    ? clean(key)
-    : "../photos/" +
-      ({ swap: "thrift", press: "gallery" }[key] || key) +
-      ".jpg") +
-  '" alt="' +
-  (venues[key]?.[0] || "Portrait") +
-  '">';
+const picture = (key, cls = "") =>
+  locations[key]?.type
+    ? destinationImage(key, cls)
+    : '<img class="' +
+      cls +
+      '" src="' +
+      (key.startsWith("data:image/jpeg;base64,")
+        ? clean(key)
+        : "../photos/" +
+          ({ swap: "thrift", press: "gallery" }[key] || key) +
+          ".jpg") +
+      '" alt="' +
+      (venues[key]?.[0] || "Portrait") +
+      '">';
 const action = (text, key, cls = "") =>
   '<button type="button" class="' +
   cls +
@@ -224,8 +226,9 @@ function renderPassport(route) {
     html =
       header(back(), "Edit profile") +
       '<form id="editPerson">' +
+      '<label class="avatarEdit">' +
       picture(personal.avatar, "portrait") +
-      '<label>Profile photo<input name="avatar" type="file" accept="image/*"></label><label>Name<input required maxlength="32" name="name" value="' +
+      'Change profile photo<input name="avatar" type="file" accept="image/*"></label><label>Name<input required maxlength="32" name="name" value="' +
       clean(personal.name) +
       '"></label><label>Bio<textarea rows="4" maxlength="160" name="bio">' +
       clean(personal.bio) +
@@ -324,7 +327,15 @@ function renderPassport(route) {
         outing ? jump("‹ Back", "Profile/Outing/" + index) : back(),
         "Mira Chen",
       ) +
-      '<small class="hint">Demo chat · Messages stay in this browser.</small>' +
+      (!personal.messages.length
+        ? jump(
+            picture("mira", "portrait") +
+              "<strong>Mira Chen</strong><small>View Passport</small>",
+            "Profile",
+            "chatIdentity",
+          )
+        : "") +
+      '<small class="hint">Private preview · Messages stay in this browser.</small>' +
       personal.messages
         .map(
           (m) =>
@@ -342,11 +353,25 @@ function renderPassport(route) {
         )
         .join("") +
       (stopContext
-        ? "<small>Asking about " +
-          venues[stopContext][0] +
-          " · " +
-          clean(outing.title) +
-          "</small>"
+        ? jump(
+            picture(stopContext) +
+              "<span>" +
+              titleOf(stopContext) +
+              "<small>" +
+              clean(outing.title) +
+              "</small></span>",
+            "Profile/Outing/" + index,
+            "listing replyContext",
+          )
+        : "") +
+      (!personal.messages.length
+        ? action(
+            stopContext
+              ? "What would you recommend here?"
+              : "Where should we go next?",
+            "suggest",
+            "prompt",
+          )
         : "") +
       '<form class="chat"><input name="body" maxlength="600" required aria-label="Message" placeholder="Write a message"><button class="primary">Send</button></form>';
   } else {
@@ -424,10 +449,26 @@ function renderPassport(route) {
   if (screen === "Grid" || screen === "Map")
     panel.scrollTop = scrollPositions.get(mode + screen) || 0;
   if (screen === "Chat") panel.scrollTop = panel.scrollHeight;
+  if (screen === "Edit" && owner) {
+    const input = panel.querySelector('[name="avatar"]');
+    input.onchange = () => {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () =>
+        (panel.querySelector(".portrait").src = reader.result);
+      reader.readAsDataURL(file);
+    };
+  }
   panel.onclick = (e) => {
     const b = e.target.closest("[data-do]");
     if (!b) return;
     const [key, value] = b.dataset.do.split(":");
+    if (key === "suggest") {
+      const input = panel.querySelector("input[name=body]");
+      if (!input.value) input.value = b.textContent;
+      input.focus();
+    }
     if (key === "open") {
       scrollPositions.set(mode + screen, panel.scrollTop);
       const image = b.querySelector("img");
