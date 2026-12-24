@@ -329,7 +329,7 @@ function locationPage(k) {
   if (locations[k].type)
     return (
       header(types(k), "World/" + k, "Map") +
-      hero(k) +
+      quickPhoto(k) +
       "<h2>" +
       titleOf(k) +
       "</h2><p>" +
@@ -348,7 +348,7 @@ function locationPage(k) {
   const count = app.visits.filter((v) => v.place === k).length;
   return (
     header(types(k), "Discover", "Explore") +
-    hero(k) +
+    quickPhoto(k) +
     "<h2>" +
     titleOf(k) +
     "</h2><small>North Harbor · " +
@@ -953,7 +953,7 @@ function renderMobile(route) {
       ),
     Receipt: () =>
       header("Visit recorded", "Activity", "Done") +
-      hero(k) +
+      quickPhoto(k) +
       "<h2>" +
       titleOf(k) +
       "</h2><p>Only you · " +
@@ -1022,6 +1022,7 @@ function renderMobile(route) {
   function save() {
     localStorage.setItem(modelKey, JSON.stringify(app));
   }
+  bindPhotos(section,save);
   section.oninput = (e) => {
     const value = e.target.value;
     if (e.target.id === "lookup")
