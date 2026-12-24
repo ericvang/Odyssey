@@ -72,3 +72,66 @@
     }
   }
 }
+.mobile .race header,
+.mobile .rankResult header {
+  min-height: 60px;
+  margin: 0;
+  border-bottom: 0;
+}
+.mobile .race header button,
+.mobile .rankResult header button {
+  font-size: 13px;
+  color: #505256;
+  padding: 0;
+}
+.race progress {
+  display: block;
+  width: 100%;
+  height: 3px;
+  appearance: none;
+  margin: 0 0 14px;
+}
+.race progress::-webkit-progress-bar {
+  background: #ededee;
+  border-radius: 6px;
+}
+.race progress::-webkit-progress-value {
+  background: var(--orange);
+  border-radius: 6px;
+}
+.race footer,
+.rankResult footer {
+  display: flex;
+  gap: 10px;
+}
+.rankResult footer .secondary {
+  margin: 0;
+}
+.rankResult .reveal {
+  padding: 10px 0 16px;
+}
+.rankResult .reveal h2 {
+  margin: 6px 0;
+}
+.rankResult .reveal p {
+  margin: 4px 0;
+  color: var(--secondary);
+  font-size: 14px;
+}
+.rankResult .reveal > small,
+.neighbors > small {
+  font-weight: 600;
+}
+.neighbors > small {
+  border-bottom: 1px solid #eee;
+  padding: 6px 0;
+}
+.mobile .neighbors .row {
+  padding: 10px;
+  min-height: 74px;
+}
+.mobile .neighbors .currentRank {
+  background: #fff6f2;
+  outline-offset: -2px;
+  border: 0;
+}
