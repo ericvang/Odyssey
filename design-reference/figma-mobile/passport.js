@@ -97,13 +97,6 @@ const passNav = pages.Passport.match(/<nav>.*?<\/nav>/s)[0].replace(
   'href="#Passport"',
   'class="on" href="#Passport"',
 );
-const baseMap =
-  pages.World.match(/<svg class="routeMap".*?<\/svg>/s)[0]
-    .split('<path d="M62 154')[0]
-    .replace(
-      /aria-label="[^"]*"/,
-      'aria-label="Illustrated Odyssey locations"',
-    ) + "</svg>";
 const dates = [
   "Dec 21",
   "Dec 14",
@@ -184,7 +177,9 @@ function renderPassport(route) {
       month: "short",
       day: "numeric",
     });
-    towns[trip.id] = "North Harbor";
+    towns[trip.id] = [
+      ...new Set(trip.photos.map((k) => locations[k].area)),
+    ].join(" → ");
   }
   const visible = (mira ? journeys : [...app.shared, ...journeys])
     .map((j) => ({
@@ -268,30 +263,9 @@ function renderPassport(route) {
       outing.photos.length +
       " stops · " +
       (outing.private ? "Only me" : "Friends") +
-      '</small><section class="mapview">' +
-      baseMap.replace(
-        "</svg>",
-        '<polyline points="' +
-          outing.photos
-            .map((_, i) => [(22 + i * 27) * 3.6, (72 - i * 21) * 2].join(","))
-            .join(" ") +
-          '" fill="none" stroke="#eb5023" stroke-width="4"/></svg>',
-      ) +
-      outing.photos
-        .map(
-          (key, i) =>
-            '<button class="pin" style="left:' +
-            (22 + i * 27) +
-            "%;top:" +
-            (72 - i * 21) +
-            '%" data-do="stop:' +
-            key +
-            '">' +
-            (i + 1) +
-            "</button>",
-        )
-        .join("") +
-      "</section>" +
+      "</small>" +
+      itineraryMap(outing.photos, { cmd: "stop" }) +
+      directionLink(outing.photos) +
       outing.photos
         .map(
           (key, i) =>
@@ -415,25 +389,11 @@ function renderPassport(route) {
       visible.length +
       " Odysseys</span></section>" +
       (map
-        ? '<section class="mapview">' +
-          baseMap +
-          visible
-            .map(
-              (j, i) =>
-                '<button aria-label="' +
-                clean(j.title) +
-                '" class="pin" style="left:' +
-                j.x +
-                "%;top:" +
-                j.y +
-                '%" data-do="open:' +
-                j.id +
-                '">' +
-                (i + 1) +
-                "</button>",
-            )
-            .join("") +
-          "</section>" +
+        ? itineraryMap(
+            visible.map((j) => j.photos[0]),
+            { trips: visible, cmd: "open", drawLine: false },
+          ) +
+          "<small>First stop of each Odyssey · Newest first</small>" +
           visible.map(listing).join("")
         : journal(visible)) +
       (owner

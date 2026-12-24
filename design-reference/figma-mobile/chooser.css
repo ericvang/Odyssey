@@ -145,3 +145,44 @@
 .mobile .counter {
   font-variant-numeric: tabular-nums;
 }
+main .itinerary {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.itinerary image {
+  filter: saturate(0.48) brightness(1.04);
+}
+main .departure {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  height: 17px;
+  width: 17px;
+  border-radius: 50%;
+  background: #171719;
+  border: 3px solid white;
+}
+main .mapKey {
+  display: flex;
+  font-size: 13px;
+  justify-content: start;
+  margin: 0 0 12px;
+}
+main a.mapKey {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pass .mapview {
+  margin: 14px 0;
+}
+.pass .mapview .pin {
+  background: var(--ink);
+  box-shadow: 0 2px 6px #0002;
+}
+.pass .mapview .pin.active {
+  background: var(--orange);
+}
+.pass .stop {
+  scroll-margin-top: 78px;
+}

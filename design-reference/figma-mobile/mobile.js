@@ -125,62 +125,12 @@ const header = (s, to, label = "Back") =>
   (to ? jump(label, to) : "") +
   "</header>";
 const pathKeys = ["cups", "books", "coast"];
-const points = [
-  [18, 75],
-  [44, 48],
-  [72, 25],
-  [28, 23],
-  [59, 70],
-  [83, 58],
-  [12, 35],
-  [49, 17],
-  [89, 30],
-  [30, 57],
-  [57, 33],
-  [81, 77],
-  [11, 15],
-];
-function routePoints(items) {
-  if (items.every((k) => keys.includes(k)))
-    return items.map((k) => points[keys.indexOf(k)]);
-  // World locations have no anchors on the sample illustration.
-  return items.map((_, i) => [18 + 32 * i, 72 - 22 * i]);
-}
-function walkingPath(coords) {
-  if (coords.length < 2) return "";
-  const route = coords
-    .flatMap(([x, y], i) => {
-      if (!i) return [[x, y]];
-      const [a, b] = coords[i - 1];
-      const mid = (a + x) / 2;
-      return [
-        [mid, b - 2],
-        [mid + 2, y + 3],
-        [x, y],
-      ];
-    })
-    .map(([x, y]) => [x * 3.6, y * 2].join(","))
-    .join(" ");
-  return [7, 4]
-    .map(
-      (width) =>
-        `<polyline points="${route}" fill="none" stroke="${width === 7 ? "white" : "#e54c19"}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`,
-    )
-    .join("");
-}
 function pathPreview(
   items = pathKeys,
   target = "Route",
   title = "Explore the walk",
 ) {
-  const coords = routePoints(items);
-  const dots = coords
-    .map(
-      ([x, y], i) =>
-        `<circle cx="${x * 3.6}" cy="${y * 2}" r="12" fill="${i === 0 ? "#e54c19" : "#161616"}" stroke="white" stroke-width="3"/>`,
-    )
-    .join("");
-  const map = baseMap.replace("</svg>", walkingPath(coords) + dots + "</svg>");
+  const map = itineraryMap(items, { mini: true });
   const ends = [items[0], items.at(-1)]
     .filter((k, i) => !i || items.length > 1)
     .map(titleOf)
@@ -195,40 +145,6 @@ function pathPreview(
       "</small></span><b>›</b>",
     target,
     "pathPreview",
-  );
-}
-function atlas(items, link = true, active = "", big = false) {
-  const coords = routePoints(items);
-  const line = link ? walkingPath(coords) : "";
-  const svg = baseMap
-    .replace("</svg>", line + "</svg>")
-    .replace("viewBox=", 'preserveAspectRatio="none" viewBox=')
-    .replace("#a6c9cc", "#b9d7ed");
-  return (
-    '<section class="atlas ' +
-    (big ? "big" : "") +
-    '">' +
-    svg +
-    items
-      .map(
-        (k, i) =>
-          '<button data-do="' +
-          (big ? "pin:" : "place:") +
-          k +
-          '" aria-label="' +
-          titleOf(k) +
-          '" style="left:' +
-          coords[i][0] +
-          "%;top:" +
-          coords[i][1] +
-          '%" class="' +
-          (active === k ? "active" : "") +
-          '">' +
-          (i + 1) +
-          "</button>",
-      )
-      .join("") +
-    "</section>"
   );
 }
 function collage(items) {
@@ -642,7 +558,14 @@ function walk(route) {
       "Discover",
       "Close",
     ) +
-    atlas(app.plan || pathKeys) +
+    itineraryMap(app.plan || pathKeys, {
+      origin: app.walkOrigin,
+      active: app.plan?.find((x) => !app.walk?.logged?.includes(x)),
+    }) +
+    (app.walkOrigin
+      ? "<small>From " + clean(app.walkOrigin.name) + "</small>"
+      : "") +
+    directionLink(app.plan || pathKeys) +
     (walking
       ? '<strong class="counter" id="clock">' +
         clockText(elapsed) +
@@ -1107,6 +1030,15 @@ function renderMobile(route) {
           next = app.walk.paused ? "Paused" : "Active";
           break;
         }
+        app.walkOrigin =
+          r === "Reveal"
+            ? {
+                name: mysterySource(app.mystery),
+                ll: app.mystery.from
+                  ? locations[app.mystery.from].ll
+                  : harborStart,
+              }
+            : null;
         app.plan = [v];
         app.walk = { start: Date.now(), elapsed: 0, paused: false };
         next = "Active";
@@ -1246,6 +1178,7 @@ function renderMobile(route) {
           next = "Adventure";
           break;
         }
+        app.walkOrigin = null;
         app.plan = app.selectedStops;
         app.selectedStops = [];
         app.walk = { elapsed: 0, start: Date.now(), paused: false };
