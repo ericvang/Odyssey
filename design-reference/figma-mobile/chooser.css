@@ -85,3 +85,32 @@
   padding: 0 17px;
   font-size: 14px;
 }
+.planned {
+  margin: 12px 0;
+}
+.planned > section {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.planned span {
+  flex: 1;
+  font-weight: 650;
+}
+.planned b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+  background: #191919;
+  color: white;
+}
+.planned button {
+  width: 40px;
+  min-height: 44px;
+  font-size: 21px;
+}

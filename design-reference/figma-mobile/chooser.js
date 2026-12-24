@@ -54,18 +54,44 @@ function chooser(mode) {
 const pickerSource = {};
 function bindChooser(section) {
   const root = section.querySelector(".chooser");
+  for (const btn of section.querySelectorAll(".planned button"))
+    btn.setAttribute(
+      "aria-label",
+      (btn.textContent === "↑" ? "Move up " : "Remove ") +
+        titleOf(btn.dataset.do.split(":")[1]),
+    );
   if (!root) return;
   const mode = root.dataset.mode,
     log = mode === "log",
     plan = mode === "plan";
   const chosen = plan ? app.selectedStops || [] : log ? [] : app.draft;
-  const options = sourceOptions();
+  const from = chosen.at(-1);
+  const nearby =
+    from && plan
+      ? {
+          Nearby: {
+            items: allKeys
+              .filter(
+                (x) => types(x) !== "Cities" && walkMinutes(x, from) <= 45,
+              )
+              .sort((a, b) => walkMinutes(a, from) - walkMinutes(b, from)),
+            why:
+              "Within about 45 min on foot from " +
+              titleOf(from) +
+              ", closest first.",
+          },
+        }
+      : {};
+  const options = { ...nearby, ...sourceOptions() };
+  if (plan && !from && app.theme !== "All" && !options[pickerSource.plan])
+    pickerSource.plan = app.theme;
   let source = options[pickerSource[mode]]
     ? pickerSource[mode]
     : Object.keys(options).find((k) =>
         options[k].items.some((x) => !chosen.includes(x)),
       );
   let expanded = false;
+
   const field = root.querySelector("input"),
     tabs = root.querySelector(".sources"),
     results = root.querySelector("#matches");
@@ -79,19 +105,33 @@ function bindChooser(section) {
       )
       .join("");
     const pool = term ? matchPlaces(term) : options[source].items;
-    const available = pool.filter((x) => !chosen.includes(x));
+    const available = pool.filter(
+      (x) =>
+        !chosen.includes(x) && (!plan || !from || walkMinutes(x, from) <= 45),
+    );
     const display =
       log && !term && !expanded ? available.slice(0, 4) : available;
     const label = term
-      ? available.length + " results · All places"
-      : options[source].why;
+      ? available.length +
+        (plan && from
+          ? " results within walking range"
+          : " results · All places")
+      : options[source].why +
+        (plan && from && source !== "Nearby"
+          ? " Within about 45 min of " + titleOf(from) + "."
+          : "");
     results.innerHTML =
       '<small class="reason">' +
       label +
       "</small>" +
       display
         .map((k) => {
-          const meta = locations[k].type ? locations[k].area : streets[k];
+          const meta =
+            plan && from
+              ? "~" + walkMinutes(k, from) + " min"
+              : locations[k].type
+                ? locations[k].area
+                : streets[k];
           if (log)
             return (
               '<section class="logResult">' +
@@ -126,11 +166,13 @@ function bindChooser(section) {
       (available.length
         ? ""
         : "<p>" +
-          (term
-            ? "No other matches. Try a different name or city."
-            : source === "Saved"
-              ? "No more saved places. Save one in World or try Browse."
-              : "No more places here. Try another list.") +
+          (plan && from
+            ? "Nothing else here within 45 minutes. Try another list or change the previous stop."
+            : term
+              ? "No other matches. Try a different name or city."
+              : source === "Saved"
+                ? "No more saved places. Save one in World or try Browse."
+                : "No more places here. Try another list.") +
           "</p>") +
       (display.length < available.length
         ? action(
@@ -186,7 +228,7 @@ function logHome() {
       "<strong>" +
         (app.walk ? "Your walk" : "Plan a walk") +
         "</strong><small>" +
-        (app.walk ? "See progress" : "Choose a route") +
+        (app.walk ? "See progress" : "Pick your stops") +
         "</small>",
       app.walk ? (app.walk.paused ? "Paused" : "Active") : "Adventure",
     ) +
@@ -198,5 +240,59 @@ function logHome() {
     (!app.walk
       ? jump("Looking for ideas? Try a mystery walk →", "Mystery", "ideaLink")
       : "")
+  );
+}
+
+// Distances are estimates for this map, never a user's GPS location.
+const harborStart = [47.611, -122.336];
+function walkMinutes(k, from) {
+  const meters = L.latLng(from ? locations[from].ll : harborStart).distanceTo(
+    locations[k].ll,
+  );
+  return Math.max(1, Math.ceil(meters / 70));
+}
+function walkPlanner() {
+  const stops = app.selectedStops || [];
+  const active = app.walk;
+  if (active)
+    return (
+      header("Your walk", "Discover", "Close") +
+      logPlan(app.plan, active.logged || []) +
+      primary("Continue walk", active.paused ? "Paused" : "Active")
+    );
+  return (
+    header("Plan a walk", "Discover", "Close") +
+    (stops.length
+      ? '<section class="planned">' +
+        stops
+          .map(
+            (x, i) =>
+              "<section><b>" +
+              (i + 1) +
+              "</b><span>" +
+              titleOf(x) +
+              "<small>" +
+              (i
+                ? "About " +
+                  walkMinutes(x, stops[i - 1]) +
+                  " min from previous stop"
+                : streets[x] + " · Start here") +
+              "</small></span>" +
+              (i ? action("↑", "movePick:" + x) : "") +
+              action("×", "dropPick:" + x) +
+              "</section>",
+          )
+          .join("") +
+        "</section>" +
+        primary(
+          "Start walk · " +
+            stops.length +
+            (stops.length === 1 ? " stop" : " stops"),
+          "!start",
+        ) +
+        "<small>Times are rough estimates between stops.</small>"
+      : "<h2>Where do you want to start?</h2><p>Pick up to three stops in walking order. You can change the order before you start.</p>") +
+    (stops.length < 3 ? chooser("plan") : "") +
+    (!stops.length ? jump("Surprise me instead", "Mystery", "secondary") : "")
   );
 }
