@@ -1,6 +1,6 @@
 'use strict';
 const positions=[[158,97],[258,51],[62,154],[210,137],[296,121],[97,44]];
-const sampleRoute={id:'harbor',title:'A slow harbor morning',stops:[2,0,1],author:'Mira Chen'};
+const sampleRoute={id:'harbor',title:'A slow harbor morning',stops:[2,0,1],author:'Mira Chen',memories:{2:{rating:4,caption:'Split a cardamom bun before the walk up the ridge.',photo:'photos/coffee.jpg'},0:{rating:5,caption:'Found a field guide to the birds we saw along the harbor.'},1:{rating:5,caption:'Worth the last climb for the view of the ferry.'}}};
 const dockSymbols={
  Activity:'M3 16l5-7 4 4 7-9',Discover:'M3 11a8 8 0 1 0 16 0 8 8 0 1 0-16 0 M14 8l-2 5-5 2 2-5z',
  Log:'M11 4v14M4 11h14',World:'M2 5l6-2 6 3 6-2v14l-6 2-6-3-6 2z M8 3v14m6-11v14',
@@ -50,7 +50,7 @@ function outingMap(r){return r.trace?.length>=2?traceMap(r.trace):routeMap(r.sto
 document.addEventListener('visibilitychange',()=>{if(document.hidden && watcher!==null){stopTracking();render()}});
 function routeCard(r){
  const own=r.author==='You';
- return '<article class="outing"><div class="byline"><span class="avatar">'+(own?'Y':'MC')+'</span><div><strong>'+safeText(r.author)+'</strong><small>'+(own?'Shared with friends':'Shared a neighborhood walk')+'</small></div></div><h2>'+safeText(r.title)+'</h2><p class="routeMeta">Walking &nbsp;·&nbsp; '+r.stops.length+' stops &nbsp;·&nbsp; North Harbor</p>'+outingMap(r)+'<ol class="stops">'+r.stops.map(i=>'<li>'+button(places[i][0]+'<small>'+places[i][2]+'</small>','place:'+i)+'</li>').join('')+'</ol><div class="routeTools">'+
+ return '<article class="outing"><div class="byline"><span class="avatar">'+(own?'Y':'MC')+'</span><div><strong>'+safeText(r.author)+'</strong><small>'+(own?'Shared with friends':'Shared a neighborhood walk')+'</small></div></div><h2>'+safeText(r.title)+'</h2><p class="routeMeta">Walking &nbsp;·&nbsp; '+r.stops.length+' stops &nbsp;·&nbsp; North Harbor</p>'+outingMap(r)+stopList(r)+'<div class="routeTools">'+
  (own?button('Make private','unshare:'+r.id):button(state.savedRoutes.includes(r.id)?'✓ Route saved':'＋ Save route','bookmark:'+r.id))+'</div></article>';
 }
 function activity(){
@@ -60,8 +60,8 @@ function activity(){
 }
 function routeComposer(preview){
  const d=state.routeDraft;
- const chosen=d.stops.map((i,n)=>row(i,'removeStop:'+n,'Stop '+(n+1),'Remove')).join('');
- return '<p class="sectionLabel">Your outing</p><h1>'+(preview?'Share route':'Build a route')+'</h1><p class="sub">'+(preview?'Friends will see this title, selected stops and any recorded path.':'Add places in the order you visited them.')+'</p>'+
- (preview?'<h2>'+safeText(d.title||'My harbor walk')+'</h2>'+outingMap(d)+'<p>'+d.stops.map(i=>places[i][0]).join(' → ')+'</p><div class="actions">'+button('Share with friends','publish','primary')+button('Edit route','compose','text')+'</div>':
- '<label>Outing name<input id="routeTitle" maxlength="60" value="'+safeText(d.title)+'" placeholder="My harbor walk"></label>'+trackingControls()+chosen+'<h3>Add a stop</h3>'+ids.filter(i=>!d.stops.includes(i)).map(i=>row(i,'addStop:'+i,places[i][2],'＋')).join('')+'<div class="actions">'+(d.stops.length>=2?button('Preview sharing','preview','primary'):'<p class="sub">Choose at least two stops.</p>')+'</div>');
+ const chosen=d.stops.map((i,n)=>row(i,'removeStop:'+n,'Stop '+(n+1),'Remove')+memoryEditor(i)).join('');
+ return '<p class="sectionLabel">Your outing</p><h1>'+(preview?'Share route':'Build a route')+'</h1><p class="sub">'+(preview?'Friends will see this title, selected stops photos, captions, ratings and any recorded path.':'Add places in the order you visited them.')+'</p>'+
+ (preview?'<h2>'+safeText(d.title||'My harbor walk')+'</h2>'+outingMap(d)+stopList(d)+'<div class="actions">'+button('Share with friends','publish','primary')+button('Edit route','compose','text')+'</div>':
+ '<label>Outing name<input id="routeTitle" maxlength="60" value="'+safeText(d.title)+'" placeholder="My harbor walk"></label>'+trackingControls()+chosen+'<h3>Add a stop</h3>'+ids.filter(i=>!d.stops.includes(i)).map(i=>row(i,'addStop:'+i,places[i][2],'＋')).join('')+'<div class="actions">'+(d.stops.length>=1?button('Preview sharing','preview','primary'):'<p class="sub">Choose a stop to start your outing.</p>')+'</div>');
 }
