@@ -34,3 +34,7 @@ Open on Editorial Explorer. A cream field guide, walnut action controls, muted g
 ## Current default · Discover by interest
 
 Use Social Activity’s warm white, dark ink and muted red with system sans-serif throughout. Adopt Passport’s private visit history. The opening decision is what to do outdoors. Offer a mystery alongside interests and keep Log accessible throughout. Display the current outing after navigation or relaunch.
+
+## Discovery Atlas
+
+The current entry point uses a responsive full-width layout, place photography, ink-green surfaces, warm white, and one muted red logging action. On phones the destination rail sits at the bottom. A mystery clue conceals the destination until reveal. Nearby options show category and walking time before selection. The selected outing replaces the mystery lead until logged or ended. Earlier comparison concepts are available in design-reference/studies.html.
