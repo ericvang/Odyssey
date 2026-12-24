@@ -114,3 +114,34 @@
   min-height: 44px;
   font-size: 21px;
 }
+.mobile .planned button {
+  width: 44px;
+  font-size: 20px;
+  color: #55565b;
+}
+.mobile .planned b {
+  background: var(--ink);
+  font-size: 14px;
+}
+.planned small {
+  margin-top: 3px;
+}
+.mobile .chooser .row img {
+  background: var(--surface);
+}
+.mobile .logLinks a {
+  text-align: left;
+  padding-left: 15px;
+}
+.mobile .logLinks a:before {
+  margin-left: 0;
+}
+.mobile .chooser .row span {
+  font-size: 16px;
+}
+.mobile .walkProgress + .primary {
+  margin: 10px 0 20px;
+}
+.mobile .counter {
+  font-variant-numeric: tabular-nums;
+}

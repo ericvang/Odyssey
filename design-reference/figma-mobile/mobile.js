@@ -297,31 +297,32 @@ function discover() {
       .map((c) => action(c, "theme:" + c, app.theme === c ? "chosen" : ""))
       .join("") +
     "</section>" +
+    (app.walk
+      ? logPlan(app.plan, app.walk.logged || [])
+      : photoLead(
+          "lake",
+          "Mystery walk",
+          "Choose a mood and walking time",
+          "Mystery",
+        ) +
+        row(
+          app.selectedStops?.length ? "Resume planning" : "Plan a walk",
+          app.selectedStops?.length
+            ? app.selectedStops.map(titleOf).join(" → ")
+            : "Choose your own stops",
+          "Adventure",
+        )) +
     (app.theme === "Local"
-      ? "<h2>Around the neighborhood</h2><small>North Harbor · Neighborhood picks</small>" +
+      ? "<h2>Local picks</h2><small>Independent shops and meetups in North Harbor</small>" +
         localPicks
           .map((k) => row(titleOf(k), venues[k][1], placeLink(k), k))
-          .join("") +
-        (app.walk ? "" : primary("Choose local stops", "!localWalk"))
+          .join("")
       : "") +
-    (app.walk
-      ? row(
-          "Continue your walk",
-          "Return to the active Odyssey",
-          app.walk.paused ? "Paused" : "Active",
-          "lake",
-        )
-      : "") +
-    photoLead(
-      app.theme === "All" ? "lake" : matches[0],
-      "Mystery walk",
-      "Start with a clue · Reveal when ready",
-      "Mystery",
-    ) +
-    (app.walk ? "" : row("Plan a walk", "Choose your own stops", "Adventure")) +
     (app.theme === "Local"
       ? ""
-      : "<h2>From Harbor Square</h2><small>North Harbor · Estimated walking times</small>") +
+      : "<h2>" +
+        (app.theme === "All" ? "Around Harbor Square" : app.theme) +
+        "</h2><small>Estimated walk from Harbor Square · North Harbor</small>") +
     (app.theme === "Local" ? [] : matches)
       .map((k) =>
         placeRow(
@@ -645,12 +646,19 @@ function walk(route) {
     (walking
       ? '<strong class="counter" id="clock">' +
         clockText(elapsed) +
-        "</strong><small>Session timer · Simulated walking path</small>" +
-        segment([
-          [app.walk?.paused ? "Resume" : "Pause", "!pause"],
-          ["Log a stop", "Log"],
-          ["Finish", "!finish"],
-        ])
+        "</strong><small>" +
+        (app.walk.logged?.length || 0) +
+        " of " +
+        app.plan.length +
+        " stops logged · Illustrated route</small>" +
+        segment(
+          [
+            [app.walk?.paused ? "Resume" : "Pause", "!pause"],
+            ["Log a stop", "Log"],
+            ["Finish", "!finish"],
+          ],
+          1,
+        )
       : metrics([
           [clockText(app.elapsed || 0), "Duration"],
           [(app.plan || pathKeys).length, "Stops"],
@@ -735,37 +743,12 @@ function otherPage(route) {
       .join("")
   );
 }
-function clue(reveal, second) {
-  const pool =
-    suggestions().length === 1
-      ? [
-          ...suggestions(),
-          ...localPicks.filter((k) => !suggestions().includes(k)),
-        ]
-      : suggestions();
-  const stop = pool[(app.clue ?? (second ? 1 : 0)) % pool.length];
-  return (
-    header(reveal ? "Destination" : "Mystery walk", "Discover", "Exit") +
-    hero(reveal ? stop : "lake") +
-    "<h2>" +
-    (reveal ? titleOf(stop) : "Your clue") +
-    "</h2><p>" +
-    venues[stop][1] +
-    "</p>" +
-    metrics([
-      [keys.indexOf(stop) * 2 + 5 + " min", "On foot"],
-      ["1", "Stop"],
-      [types(stop), "Interest"],
-    ]) +
-    primary(
-      reveal ? "Choose this walk" : "Reveal destination",
-      reveal ? "!plan:" + stop : "Reveal",
-    ) +
-    action("Skip this place", "skip", "secondary")
-  );
-}
 function renderMobile(route) {
   const [r, arg] = route.split("/");
+  const previous = main.querySelector(".mobile");
+  const sameScreen = previous?.dataset.screen === r;
+  const oldOffset = previous?.scrollTop;
+  const focusKey = document.activeElement?.dataset.do;
   const k = allKeys.includes(arg)
     ? arg
     : {
@@ -862,9 +845,10 @@ function renderMobile(route) {
         )
         .join("") +
       primary("Continue", "Permission"),
-    Mystery: () => clue(false, false),
-    "Second clue": () => clue(false, true),
-    Reveal: () => clue(true, false),
+    Mystery: () => mysteryView(r),
+    Clue: () => mysteryView(r),
+    "Second clue": () => mysteryView(r),
+    Reveal: () => mysteryView(r),
     Published: () =>
       app.shared.length
         ? header("Saved Odyssey", "Passport") +
@@ -996,11 +980,32 @@ function renderMobile(route) {
     : null;
   if (social != null) bindFriends(section, r);
   finishScreen(section, r, social != null || updateActivity);
+  if (sameScreen && !updateActivity) {
+    section.style.animation = "none";
+    if (!["Clue", "Rank", "Compose", "Adventure"].includes(r))
+      section.scrollTop = oldOffset;
+    if (focusKey)
+      Array.from(section.querySelectorAll("button[data-do]"))
+        .find((button) => button.dataset.do === focusKey)
+        ?.focus({ preventScroll: true });
+  }
+  for (const option of section.querySelectorAll(".interests button"))
+    option.setAttribute("aria-pressed", option.classList.contains("chosen"));
   function save() {
     localStorage.setItem(modelKey, JSON.stringify(app));
   }
   bindPhotos(section, save);
   bindChooser(section);
+  section.onchange = (e) => {
+    if (!["newOnly", "origin"].includes(e.target.id)) return;
+    const origin = e.target.id === "origin";
+    changeMystery(
+      origin ? "from" : "fresh",
+      origin ? e.target.value : e.target.checked,
+    );
+    save();
+    renderMobile(route);
+  };
   section.oninput = (e) => {
     const value = e.target.value;
     if (e.target.id === "lookup") {
@@ -1043,10 +1048,6 @@ function renderMobile(route) {
         refreshRanks();
         next = route.endsWith("/Activity") ? "Activity" : "Picks";
         break;
-      case "localWalk":
-        pickerSource.plan = "Local";
-        next = "Adventure";
-        break;
       case "accept":
         app.accepted = true;
         next = "Accepted";
@@ -1086,9 +1087,20 @@ function renderMobile(route) {
         next = "Interests";
         break;
       }
-      case "skip":
-        app.clue = (app.clue ?? (r === "Second clue" ? 1 : 0)) + 1;
-        next = "Mystery";
+      case "mystery":
+        changeMystery(v, v === "limit" ? +n : n);
+        break;
+      case "resetMystery":
+        app.mystery = {
+          theme: "All",
+          limit: 20,
+          from: "",
+          fresh: true,
+          seen: [],
+        };
+        break;
+      case "draw":
+        next = drawMystery();
         break;
       case "plan":
         if (app.walk) {
@@ -1101,7 +1113,7 @@ function renderMobile(route) {
         break;
       case "theme":
         app.theme = v;
-        app.clue = 0;
+        changeMystery("theme", v);
         pickerSource.plan = v;
         break;
       case "pin":

@@ -18,6 +18,7 @@ const sections = {
     "Tracking",
     "Plan",
     "Mystery",
+    "Clue",
     "Second clue",
     "Reveal",
     "Lens",

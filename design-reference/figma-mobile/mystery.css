@@ -1,0 +1,144 @@
+.mysterySetup > p {
+  color: var(--secondary);
+  margin: 6px 0 14px;
+}
+.mysterySetup .moods,
+.mysterySetup .limits {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.mysterySetup .moods button,
+.mysterySetup .limits button {
+  border-radius: 22px;
+  background: var(--surface);
+  padding: 0 13px;
+  min-height: 40px;
+  font-size: 14px;
+}
+.mysterySetup .limits button {
+  flex: 1;
+  padding: 0;
+  border-radius: 12px;
+}
+.mysterySetup h3 {
+  margin: 17px 0 9px;
+  font-size: 15px;
+}
+.mysterySetup .moods [aria-pressed="true"],
+.mysterySetup .limits [aria-pressed="true"] {
+  color: white;
+  background: var(--ink);
+}
+.mysterySetup .newOnly {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row-reverse;
+  font-size: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.mysterySetup input[type="checkbox"] {
+  appearance: none;
+  cursor: pointer;
+  position: relative;
+  width: 48px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: #c6c7cb;
+  margin: 0;
+  border-radius: 20px;
+}
+.mysterySetup input:checked {
+  background: var(--orange);
+}
+.mysterySetup input:before {
+  content: "";
+  position: absolute;
+  inset: 3px auto auto 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 100%;
+  background: white;
+  box-shadow: 0 1px 4px #0002;
+}
+.mysterySetup input:checked:before {
+  left: 23px;
+}
+.mysterySetup > small {
+  text-align: center;
+}
+.mobile .ticket {
+  margin: 18px 0 24px;
+  background: #171719;
+  color: white;
+  border-radius: 21px;
+  overflow: hidden;
+}
+.ticket > svg,
+.ticket > img {
+  display: block;
+  width: 100%;
+}
+.ticket > img {
+  height: 235px;
+}
+.ticket > section {
+  padding: 16px 22px 20px;
+}
+.ticket small,
+.ticket footer {
+  color: #e0e0e3;
+  font-size: 14px;
+}
+.ticket h2 {
+  font-size: 24px;
+  letter-spacing: -0.75px;
+  margin: 11px 0 18px;
+}
+.ticket footer {
+  border-top: 1px dashed #656566;
+  padding-top: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticket {
+    animation: enterRank 0.2s ease-out;
+  }
+}
+.mobile .interests,
+.mobile .mysterySetup .moods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 1.18fr;
+  gap: 5px;
+}
+.mobile .interests button,
+.mobile .moods button {
+  padding: 0 3px;
+  font-size: 13px;
+  letter-spacing: -0.18px;
+  min-height: 40px;
+  border-radius: 12px;
+}
+.mobile:has(.mysterySetup) {
+  scrollbar-width: none;
+}
+.mobile .limits {
+  margin-bottom: 14px;
+}
+.mobile .mysterySetup .newOnly {
+  padding: 14px 0 6px;
+}
+.mobile .ticket h2 {
+  font-size: 23px;
+  line-height: 1.25;
+}
+.mobile .ticket + .primary {
+  margin-bottom: 10px;
+}
+.mobile .ticket ~ .secondary,
+.mobile .ticket ~ .ideaLink {
+  margin: 10px 0;
+}
