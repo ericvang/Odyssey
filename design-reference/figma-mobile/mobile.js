@@ -157,10 +157,12 @@ function collage(items) {
   );
 }
 function shareFeed() {
-  return app.shared
-    .filter((j) => !(personal.edits[j.id]?.private ?? !j.friends))
-    .map((j) => pathPreview(j.photos, "Passport/Outing/" + j.id, j.title))
-    .join("");
+  return pagedRows(
+    "feed",
+    app.shared.filter((j) => !(personal.edits[j.id]?.private ?? !j.friends)),
+    (j) => pathPreview(j.photos, "Passport/Outing/" + j.id, j.title),
+    8,
+  );
 }
 function followingFeed() {
   return (
@@ -410,10 +412,10 @@ function archive(route) {
       [new Set(app.visits.map((v) => v.place)).size, "Places"],
       [app.saved.length, "Saved"],
     ]) +
-    app.visits
-      .slice()
-      .reverse()
-      .map((v) =>
+    pagedRows(
+      "visits",
+      app.visits,
+      (v) =>
         placeRow(
           v.place,
           placeLink(v.place),
@@ -424,8 +426,9 @@ function archive(route) {
             " · " +
             (goals[app.ratings[v.place]] || "Only me"),
         ),
-      )
-      .join("") +
+      32,
+      true,
+    ) +
     jump("Manage visit history", "Privacy", "secondary")
   );
 }
@@ -703,18 +706,14 @@ function renderMobile(route) {
       "<h2>Private by default</h2><p>Quick logs appear only in your history. Change who sees an Odyssey from its Edit menu.</p>" +
       jump("View my Passport as a friend", "Visitor", "secondary") +
       "<h2>Manage my Odysseys</h2>" +
-      app.shared
-        .map((j) =>
-          row(
-            j.title,
-            (personal.edits[j.id]?.private ?? !j.friends)
-              ? "Only me"
-              : "Friends",
-            "Passport/Manage/" + j.id,
-            j.photos[0],
-          ),
-        )
-        .join("") +
+      pagedRows("privacy", app.shared, (j) =>
+        row(
+          j.title,
+          (personal.edits[j.id]?.private ?? !j.friends) ? "Only me" : "Friends",
+          "Passport/Manage/" + j.id,
+          j.photos[0],
+        ),
+      ) +
       (app.visits.length
         ? placeRow(
             app.visits.at(-1).place,
@@ -1090,6 +1089,7 @@ function renderMobile(route) {
       case "maplog":
       case "log":
         section.inert = true;
+        listPages.delete("visits");
         app.visits.push({ place: v, time: Date.now() });
         if (app.walk && (app.plan || pathKeys).includes(v)) {
           const logged = (app.walk.logged ??= []);
@@ -1133,6 +1133,16 @@ function renderMobile(route) {
         if (!app.draft.length) return;
         {
           const id = 9 + app.shared.length;
+          for (const list of [
+            "library",
+            "feed",
+            "PassportGrid",
+            "PassportMap",
+            "VisitorGrid",
+            "VisitorMap",
+            "privacy",
+          ])
+            listPages.delete(list);
           app.shared.unshift({
             id,
             title: odysseyTitle(),

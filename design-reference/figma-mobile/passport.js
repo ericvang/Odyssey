@@ -175,24 +175,19 @@ function renderPassport(route) {
         avatar: "mira",
       }
     : personal;
-  for (const trip of app.shared) {
-    dates[trip.id] = new Date(trip.when).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-    });
-    towns[trip.id] = [
-      ...new Set(trip.photos.map((k) => locations[k].area)),
-    ].join(" → ");
-  }
-  const visible = (mira ? journeys : [...app.shared, ...journeys])
-    .map((j) => ({
-      ...j,
-      cover: j.photos[0],
-      private: !mira && (j.when ? !j.friends : [1, 4].includes(j.id)),
-      ...(!mira && personal.edits[j.id]),
-    }))
-    .filter((j) => owner || !j.private);
-  const outing = visible.find((j) => j.id === Number(index));
+  const trips = mira ? journeys : [...app.shared, ...journeys];
+  const privateTrip = (j) =>
+    !mira &&
+    (personal.edits[j.id]?.private ??
+      (j.when ? !j.friends : [1, 4].includes(j.id)));
+  const visible = owner ? trips : trips.filter((j) => !privateTrip(j));
+  const describe = (j) => ({
+    ...j,
+    cover: (!mira && personal.edits[j.id]?.cover) || j.photos[0],
+    private: privateTrip(j),
+  });
+  const match = visible.find((j) => j.id === Number(index));
+  const outing = match && describe(match);
   const go = (dest) => (location.hash = mode + "/" + dest);
   const back = () =>
     jump("‹ Back", mode + "/" + (context === "Map" ? "Map" : "Grid"));
@@ -299,6 +294,7 @@ function renderPassport(route) {
         )
         .join("");
   } else if (screen === "Chat" && mira) {
+    const messages = pageSlice("chat", personal.messages, 40, true);
     html =
       header(
         outing ? jump("‹ Back", "Profile/Outing/" + index) : back(),
@@ -313,7 +309,9 @@ function renderPassport(route) {
           )
         : "") +
       '<small class="hint">Private preview · Messages stay in this browser.</small>' +
-      personal.messages
+      messages.controls +
+      messages.items
+        .reverse()
         .map(
           (m) =>
             '<section class="bubble">' +
@@ -353,6 +351,22 @@ function renderPassport(route) {
       '<form class="chat"><input name="body" maxlength="600" required aria-label="Message" placeholder="Write a message"><button class="primary">Send</button></form>';
   } else {
     const map = screen === "Map";
+    const page = pageSlice(
+      mode + (map ? "Map" : "Grid"),
+      visible,
+      map ? 12 : 24,
+    );
+    const entries = page.items.map(describe);
+    for (const trip of entries) {
+      if (!trip.when) continue;
+      dates[trip.id] = new Date(trip.when).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      });
+      towns[trip.id] = [
+        ...new Set(trip.photos.map((k) => locations[k].area)),
+      ].join(" → ");
+    }
     html =
       header(
         owner
@@ -393,12 +407,15 @@ function renderPassport(route) {
       " Odysseys</span></section>" +
       (map
         ? itineraryMap(
-            visible.map((j) => j.photos[0]),
-            { trips: visible, cmd: "open", drawLine: false },
+            entries.map((j) => j.photos[0]),
+            { trips: entries, cmd: "open", drawLine: false },
           ) +
           "<small>First stop of each Odyssey · Newest first</small>" +
-          visible.map(listing).join("")
-        : journal(visible)) +
+          entries.map(listing).join("")
+        : entries.length
+          ? journal(entries)
+          : "<p>No shared Odysseys yet.</p>") +
+      page.controls +
       (owner
         ? '<section class="buttons">' +
           jump("My visits", "History") +
@@ -507,6 +524,7 @@ function renderPassport(route) {
       } else if (mira && screen === "Chat") {
         const body = data.get("body").trim();
         if (!body) return;
+        listPages.delete("chat");
         personal.messages.push({ body, place: stopContext, id: index });
         savePersonal();
         renderPassport(route);

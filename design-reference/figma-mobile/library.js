@@ -58,7 +58,7 @@ function myOdysseysPanel() {
     (draft
       ? row(odysseyTitle(), "Unpublished draft", "Compose", app.draft[0])
       : "") +
-    trips.map(libraryTrip).join("")
+    pagedRows("library", trips, libraryTrip)
   );
 }
 function savedPanel() {

@@ -1,0 +1,26 @@
+main .listPages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 12px 0 18px;
+  padding: 12px 0;
+  border-block: 1px solid #e8e8ec;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #57575e;
+}
+main .listPages button {
+  min-height: 44px;
+  width: auto;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 0;
+  background: #f4f4f6;
+  color: #191921;
+  font: 600 14px system-ui;
+}
+main .listPages button:disabled {
+  background: transparent;
+  opacity: 0.45;
+}
