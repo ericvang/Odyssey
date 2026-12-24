@@ -622,6 +622,29 @@ function otherPage(route) {
       .join("")
   );
 }
+function clue(reveal, second) {
+  const pool = categories[app.theme] || ["coast", "books", "gallery", "lake"];
+  const stop = pool[(app.clue ?? (second ? 1 : 0)) % pool.length];
+  return (
+    header(reveal ? "Destination" : "Mystery walk", "Discover", "Exit") +
+    hero(reveal ? stop : "lake") +
+    "<h2>" +
+    (reveal ? titleOf(stop) : "Your clue") +
+    "</h2><p>" +
+    venues[stop][1] +
+    "</p>" +
+    metrics([
+      [keys.indexOf(stop) * 2 + 5 + " min", "On foot"],
+      ["1", "Stop"],
+      [types(stop), "Interest"],
+    ]) +
+    primary(
+      reveal ? "Choose this walk" : "Reveal destination",
+      reveal ? "!plan:" + stop : "Reveal",
+    ) +
+    action("Skip this place", "skip", "secondary")
+  );
+}
 function renderMobile(route) {
   const [r, arg] = route.split("/");
   const k = keys.includes(arg)
@@ -633,6 +656,146 @@ function renderMobile(route) {
         "Book memory": "books",
       }[r] || "cups";
   const views = {
+    Friends: () =>
+      header("Friends", "People search", "Find people") +
+      (app.accepted
+        ? row(
+            "Sam Rivera",
+            "Friends · Connected today",
+            "Accepted",
+            "alex",
+            "person",
+          )
+        : "<h2>Requests</h2>" +
+          row("Sam Rivera", "Wants to connect", "!accept", "alex", "person") +
+          action("Accept request", "accept", "secondary")) +
+      "<h2>My circle</h2>" +
+      (app.blocked || app.removed
+        ? row("Manage connections", "Mira is no longer connected", "Trust")
+        : row(
+            "Mira Chen",
+            "View Passport · 9 outings",
+            "Profile",
+            "mira",
+            "person",
+          ) + primary("Message Mira", "Profile/Chat")),
+    Trust: () =>
+      header("Connection", "Friends") +
+      row(
+        "Mira Chen",
+        app.blocked ? "Blocked" : app.removed ? "Disconnected" : "Friends",
+        "Friends",
+        "mira",
+        "person",
+      ) +
+      row(
+        app.blocked ? "Unblock Mira" : "Block Mira",
+        "Manage visibility on this device",
+        "!block",
+      ) +
+      row(
+        app.removed ? "Reconnect in demo" : "Remove friendship",
+        "Shared outings are for friends only",
+        "!disconnect",
+      ) +
+      row("Report profile", "Simulate a private report", "Report"),
+    Privacy: () =>
+      header("Privacy", "Settings") +
+      "<h2>Private by default</h2><p>Quick logs appear only in your history. Change who sees an Odyssey from its Edit menu.</p>" +
+      jump("View my Passport as a friend", "Visitor", "secondary") +
+      "<h2>Manage my outings</h2>" +
+      app.shared
+        .map((j) =>
+          row(
+            j.title,
+            (personal.edits[j.id]?.private ?? !j.friends)
+              ? "Only me"
+              : "Friends",
+            "Passport/Manage/" + j.id,
+            j.photos[0],
+          ),
+        )
+        .join("") +
+      (app.visits.length
+        ? placeRow(
+            app.visits.at(-1).place,
+            "Delete visit",
+            "Remove most recent visit",
+          )
+        : "<small>No recent visits</small>"),
+    "Delete visit": () =>
+      header("Remove visit", "Privacy", "Cancel") +
+      (app.visits.length
+        ? hero(app.visits.at(-1).place) +
+          "<h2>" +
+          titleOf(app.visits.at(-1).place) +
+          "</h2><p>This removes the latest visit from the local history. Your other visits and outing photos stay in Passport.</p>" +
+          primary("Delete this visit", "!deleteVisit")
+        : "<p>No visits to remove.</p>"),
+    "Delete account": () =>
+      header("Reset demo", "Settings", "Cancel") +
+      "<h2>Clear your local changes?</h2><p>Your edits, messages, photos and visit changes in this prototype will be erased. The original sample outings will return.</p>" +
+      primary("Reset this demo", "!reset"),
+    Account: () =>
+      header("Create profile", "Welcome") +
+      hero("lake") +
+      '<label>Name<input id="displayName" maxlength="32" value="' +
+      clean(personal.name) +
+      '"></label><label>Username<input id="handle" maxlength="24" value="' +
+      clean(personal.handle || "harborwalker") +
+      '"></label><small>Local preview · Sample profile only</small>' +
+      primary("Continue", "!account"),
+    "Sign in": () =>
+      header("Welcome back", "Welcome") +
+      row(
+        personal.name,
+        "Use this local demo profile",
+        "Activity",
+        personal.avatar,
+        "person",
+      ) +
+      primary("Continue to Activity", "Activity") +
+      jump("Create a profile", "Account", "secondary"),
+    Interests: () =>
+      header("Interests", "Permission", "Skip") +
+      collage(["cups", "books"]) +
+      "<h2>What calls you outside?</h2>" +
+      Object.keys(categories)
+        .map((c) =>
+          row(
+            c,
+            app.theme === c ? "Selected" : "Use for discovery",
+            "!theme:" + c,
+            categories[c][0],
+          ),
+        )
+        .join("") +
+      primary("Continue", "Permission"),
+    Mystery: () => clue(false, false),
+    "Second clue": () => clue(false, true),
+    Reveal: () => clue(true, false),
+    Published: () =>
+      app.shared.length
+        ? header("Saved outing", "Passport") +
+          row(
+            app.shared[0].title,
+            "Open in Passport",
+            "Passport/Outing/" + app.shared[0].id,
+            app.shared[0].photos[0],
+          )
+        : editor(true),
+    "Year in places": () =>
+      header("Your year", "Passport") +
+      hero("coast") +
+      "<h2>North Harbor, remembered</h2>" +
+      metrics([
+        [app.visits.length, "Visits"],
+        [new Set(app.visits.map((v) => v.place)).size, "Places"],
+        [app.shared.length, "New outings"],
+      ]) +
+      row("Your history", "Revisit the places you logged", "History") +
+      primary("View your map", "World"),
+
     Activity: activity,
     Cheers: activity,
     Discover: discover,
@@ -691,7 +854,8 @@ function renderMobile(route) {
       "</section>",
   };
   let html;
-  if (["Compose", "Order", "Preview"].includes(r))
+  if ((app.blocked || app.removed) && r === "Route") html = views.Friends();
+  else if (["Compose", "Order", "Preview"].includes(r))
     html = editor(r === "Preview");
   else if (["Memory", "Photo", "Book memory"].includes(r)) html = memory(k);
   else if (["Place", "Gallery", "Stop", "Bookshop", "Viewpoint"].includes(r))
@@ -773,6 +937,54 @@ function renderMobile(route) {
     const [cmd, v, n] = control.dataset.do.split(":");
     let next = route;
     switch (cmd) {
+      case "accept":
+        app.accepted = true;
+        next = "Accepted";
+        break;
+      case "disconnect":
+        app.removed = !app.removed;
+        next = "Friends";
+        break;
+      case "block":
+        app.blocked = !app.blocked;
+        app.removed = true;
+        if (app.blocked) app.routeSaved = false;
+        next = app.blocked ? "Blocked" : "Friends";
+        break;
+      case "deleteVisit":
+        app.visits.pop();
+        next = "History";
+        break;
+      case "reset":
+        localStorage.removeItem(passportKey);
+        localStorage.removeItem(modelKey);
+        location.replace("#Welcome");
+        location.reload();
+        return;
+      case "account": {
+        const name = section.querySelector("#displayName"),
+          handle = section.querySelector("#handle");
+        if (!name.value.trim()) return name.focus();
+        if (!/^[a-zA-Z0-9_]+$/.test(handle.value)) {
+          handle.setCustomValidity("Use letters, numbers or underscores.");
+          handle.reportValidity();
+          return;
+        }
+        personal.name = name.value.trim();
+        personal.handle = handle.value;
+        savePersonal();
+        next = "Interests";
+        break;
+      }
+      case "skip":
+        app.clue = (app.clue ?? (r === "Second clue" ? 1 : 0)) + 1;
+        next = "Mystery";
+        break;
+      case "plan":
+        app.plan = [v];
+        app.walk = { start: Date.now(), elapsed: 0, paused: false };
+        next = "Active";
+        break;
       case "theme":
         app.theme = v;
         break;

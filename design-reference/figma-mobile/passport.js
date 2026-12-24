@@ -148,6 +148,10 @@ function renderPassport(route) {
   if (!["Passport", "Profile", "Visitor"].includes(mode)) return false;
   const owner = mode === "Passport",
     mira = mode === "Profile";
+  if (mira && (app.blocked || app.removed)) {
+    renderMobile("Friends");
+    return true;
+  }
   const person = mira
     ? {
         name: "Mira Chen",
@@ -346,7 +350,7 @@ function renderPassport(route) {
       "<section><h1>" +
       clean(person.name) +
       "</h1><small>" +
-      (mira ? "@mirawalks" : "@harborwalker") +
+      (mira ? "@mirawalks" : "@" + clean(personal.handle || "harborwalker")) +
       " · North Harbor</small></section></section><p>" +
       clean(person.bio) +
       '</p><section class="buttons">' +
