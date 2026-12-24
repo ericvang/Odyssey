@@ -138,11 +138,6 @@ function finishScreen(section, route, social) {
     }
     button.querySelector("b").innerHTML = glyph(theme ? "done" : "plus");
   }
-  const photo = section.querySelector("#photo");
-  if (photo) {
-    photo.parentNode.classList.add("photoPicker");
-    photo.parentNode.insertAdjacentHTML("afterbegin", glyph("camera"));
-  }
   if (route === "Receipt")
     top?.querySelector("h1").insertAdjacentHTML("afterbegin", glyph("done"));
 }

@@ -190,7 +190,6 @@ main .pass :is(input, select, textarea),
   font-size: 14px;
   font-weight: 600;
 }
-main label.photoPicker,
 main .searchBar {
   position: relative;
   display: flex;
@@ -215,22 +214,8 @@ main .searchBar input {
   min-width: 0;
   outline: none;
 }
-main .searchBar:focus-within,
-main .photoPicker:focus-within {
+main .searchBar:focus-within {
   outline: 2px solid var(--ink);
-}
-main label.photoPicker {
-  justify-content: center;
-  color: var(--ink);
-  font-weight: 600;
-  cursor: pointer;
-}
-main label.photoPicker input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  margin: 0;
-  cursor: pointer;
 }
 .pass input::file-selector-button {
   border: none;

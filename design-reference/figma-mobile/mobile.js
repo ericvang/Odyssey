@@ -593,20 +593,32 @@ function editor(preview) {
     app.draft
       .map((k, i) => {
         const m = app.notes[k] || {};
+        if (preview)
+          return (
+            row(
+              i + 1 + " · " + titleOf(k),
+              goals[m.rating] || streets[k],
+              "Memory/" + k,
+              m.photo || k,
+            ) + (m.caption ? "<p>" + clean(m.caption) + "</p>" : "")
+          );
         return (
-          row(
-            i + 1 + " · " + titleOf(k),
-            goals[m.rating] || "Add a recommendation",
-            "Memory/" + k,
-            m.photo || k,
-          ) +
-          (m.caption ? "<p>" + clean(m.caption) + "</p>" : "") +
-          (preview
-            ? ""
-            : '<section class="inline">' +
-              (i ? action("Move up", "up:" + k, "muted") : "") +
-              action("Remove", "remove:" + k, "muted") +
-              "</section>")
+          '<section class="draftStop">' +
+          quickPhoto(k, true, true) +
+          "<section>" +
+          jump(i + 1 + " · " + titleOf(k), "Memory/" + k, "stopTitle") +
+          jump(goals[m.rating] || "Rate stop", "Stop rating/" + k, "stopRate") +
+          '<input aria-label="Caption for ' +
+          titleOf(k) +
+          '" data-caption="' +
+          k +
+          '" value="' +
+          clean(m.caption || "") +
+          '" maxlength="400" placeholder="Add a caption…"></section></section>' +
+          '<section class="inline">' +
+          (i ? action("Move up", "up:" + k, "muted") : "") +
+          action("Remove stop", "remove:" + k, "muted") +
+          "</section>"
         );
       })
       .join("") +
@@ -641,10 +653,10 @@ function memory(k) {
   const note = app.notes[k] || {};
   return (
     header("Stop memory", "Compose", "Back") +
-    hero(note.photo || k) +
+    quickPhoto(k, true) +
     "<h2>" +
     titleOf(k) +
-    '</h2><label>Choose a photo<input id="photo" type="file" accept="image/*"></label><label>Caption<textarea id="caption" rows="3" maxlength="400" placeholder="What made this stop memorable?">' +
+    '</h2><label>Caption<textarea id="caption" rows="3" maxlength="400" placeholder="What made this stop memorable?">' +
     clean(note.caption || "") +
     "</textarea></label>" +
     row(
@@ -652,7 +664,7 @@ function memory(k) {
       goals[note.rating] || "Optional",
       "Stop rating/" + k,
     ) +
-    primary("Save stop", "Compose")
+    primary("Done", "Compose")
   );
 }
 function walk(route) {
@@ -1022,7 +1034,7 @@ function renderMobile(route) {
   function save() {
     localStorage.setItem(modelKey, JSON.stringify(app));
   }
-  bindPhotos(section,save);
+  bindPhotos(section, save);
   section.oninput = (e) => {
     const value = e.target.value;
     if (e.target.id === "lookup")
@@ -1042,6 +1054,8 @@ function renderMobile(route) {
         r === "Log",
       );
     if (e.target.id === "tripName") app.title = value;
+    if (e.target.dataset.caption)
+      (app.notes[e.target.dataset.caption] ??= {}).caption = value;
     if (e.target.id === "caption") (app.notes[k] ??= {}).caption = value;
     if (e.target.id === "audience") {
       app.audience = value;
@@ -1055,26 +1069,6 @@ function renderMobile(route) {
     pendingQuery = "";
     input.dispatchEvent(new Event("input", { bubbles: true }));
   }
-  section.onchange = async (e) => {
-    if (e.target.id !== "photo" || !e.target.files.length) return;
-    try {
-      const bmp = await createImageBitmap(e.target.files[0]);
-      const c = document.createElement("canvas");
-      const scale = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
-      c.width = bmp.width * scale;
-      c.height = bmp.height * scale;
-      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-      bmp.close();
-      (app.notes[k] ??= {}).photo = c.toDataURL("image/jpeg", 0.75);
-      save();
-      if (section.isConnected) renderMobile(route);
-    } catch {
-      e.target.insertAdjacentHTML(
-        "afterend",
-        "<small>Photo unavailable. Try a smaller file.</small>",
-      );
-    }
-  };
   section.onclick = (e) => {
     const control = e.target.closest("[data-do]");
     if (!control) return;

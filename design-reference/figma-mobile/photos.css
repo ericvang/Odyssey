@@ -61,3 +61,76 @@
   padding: 4px 10px;
   font-size: 12px;
 }
+.mobile .draftStop {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.quickPhoto.compact {
+  margin: 0;
+  height: 132px;
+  border-radius: 12px;
+}
+.compact .photoTools {
+  bottom: 5px;
+  right: 5px;
+  left: 5px;
+  justify-content: center;
+  gap: 3px;
+}
+.compact .photoTools label {
+  padding: 0 9px;
+  font-size: 13px;
+  gap: 5px;
+}
+.compact:has([data-remove]) label {
+  font-size: 0;
+  gap: 0;
+  min-width: 44px;
+}
+.compact small:not(:empty) {
+  font-size: 11px;
+  left: 5px;
+  top: 6px;
+  padding: 4px 7px;
+}
+.mobile .quickPhoto .reuse {
+  position: absolute;
+  top: 5px;
+  left: 4px;
+  gap: 4px;
+  min-height: 44px;
+  padding: 4px;
+  background: white;
+  font-size: 11px;
+  border-radius: 10px;
+}
+.reuse img {
+  width: 25px;
+  height: 30px;
+  border-radius: 6px;
+}
+.draftStop .stopTitle {
+  font-size: 16px;
+  justify-content: start;
+  font-weight: 700;
+  min-height: 36px;
+}
+.draftStop .stopRate {
+  display: flex;
+  justify-content: start;
+  font-size: 13px;
+  color: #535458;
+  min-height: 36px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.draftStop input {
+  margin: 5px 0 0;
+  font-size: 15px;
+  padding: 11px;
+}

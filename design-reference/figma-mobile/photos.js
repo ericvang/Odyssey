@@ -26,6 +26,11 @@ function quickPhoto(key, draft = false, compact = false) {
         '">×</button>'
       : "") +
     "</section>" +
+    (draft && !src && app.placePhotos?.[key]
+      ? '<button class="reuse" type="button" data-reuse>' +
+        picture(app.placePhotos[key]) +
+        "Use my photo</button>"
+      : "") +
     '<small role="status">' +
     (src ? (draft ? "Added to draft" : "Only you") : "") +
     "</small></section>"
@@ -45,7 +50,7 @@ async function readPhoto(file) {
   }
 }
 function bindPhotos(section, save) {
-  async function update(box, file) {
+  async function update(box, file, reuse = false) {
     const { photo: key, scope } = box.dataset;
     const draft = scope === "draft";
     const status = box.querySelector("small");
@@ -54,7 +59,11 @@ function bindPhotos(section, save) {
     input.disabled = true;
     status.textContent = file ? "Adding…" : "Removing…";
     try {
-      const url = file ? await readPhoto(file) : null;
+      const url = reuse
+        ? app.placePhotos[key]
+        : file
+          ? await readPhoto(file)
+          : null;
       if (!box.isConnected) return;
       const record = draft ? (app.notes[key] ??= {}) : (app.placePhotos ??= {});
       const prop = draft ? "photo" : key;
@@ -83,6 +92,9 @@ function bindPhotos(section, save) {
     if (box && e.target.files?.length) update(box, e.target.files[0]);
   });
   section.addEventListener("click", (e) => {
+    const reuse = e.target.closest("[data-reuse]");
+    if (reuse) update(reuse.closest(".quickPhoto"), null, true);
+
     const button = e.target.closest(".quickPhoto [data-remove]");
     if (button) update(button.closest(".quickPhoto"), null);
   });
