@@ -9,3 +9,7 @@
 | Quiet Futurism | One nearby suggestion, next choice, current context | One place at a time | One dispatch at a time | Focused place with expandable index | Latest visit then reveal archive |
 
 All flows converge on a named place, locality, audience, confirm button and dismissible receipt. Manual search stays visible at every place-selection step.
+
+## Current activity-first home
+
+Discover opens on a choice of interests and a mystery outing. Choosing an interest reveals nearby options in place. Mystery offers a clue, preview, skip and exit. Choosing an outing persists a private plan with a single explicit arrival log. World and Passport collect completed visits. Friends' activity is available from Passport.

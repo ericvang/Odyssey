@@ -30,3 +30,7 @@ Compare five-destination navigation in Editorial, four destinations plus action 
 ## Revised prototype direction
 
 Open on Editorial Explorer. A cream field guide, walnut action controls, muted green book cloth and an italic place title give the neighborhood its own identity. The featured venue has one explicitly private Log action. From the rail, selecting a labeled Log row commits the visit and returns to context with an inline receipt. Place details retain the longer path for audience, reactions and notes. Studio controls start collapsed.
+
+## Current default · Discover by interest
+
+Use Social Activity’s warm white, dark ink and muted red with system sans-serif throughout. Adopt Passport’s private visit history. The opening decision is what to do outdoors. Offer a mystery alongside interests and keep Log accessible throughout. Display the current outing after navigation or relaunch.
