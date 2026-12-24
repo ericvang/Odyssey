@@ -17,3 +17,5 @@ Discover opens on a choice of interests and a mystery outing. Choosing an intere
 ## Activity and route sharing
 
 Phone canvas only. Activity → friend byline → route title → connected map → ordered stops → save route. Log → private visit or ordered route → preview → share with friends. All primary sections stay in the bottom rail.
+
+A stop on a shared outing can contain a caption, one photo and the explorer’s place rating. The same stop presentation appears before and after sharing. Private place ratings stay in the personal history unless separately selected for an outing.
