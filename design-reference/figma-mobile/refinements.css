@@ -1,0 +1,133 @@
+/* Use the full phone viewport. Keep the framed preview on wider screens. */
+main nav a {
+  width: 20%;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+@media (max-width: 500px) {
+  main {
+    --tabs-height: calc(68px + env(safe-area-inset-bottom));
+    width: 100%;
+    height: 100dvh;
+    transform: none;
+    border-radius: 0;
+  }
+  main::after {
+    display: none;
+  }
+  main > :is(.mobile, .pass) {
+    height: calc(100% - var(--tabs-height));
+  }
+  main nav {
+    top: auto;
+    bottom: 0;
+    height: var(--tabs-height);
+    box-sizing: border-box;
+    padding-bottom: env(safe-area-inset-bottom);
+    align-items: start;
+  }
+  main nav a {
+    padding: 12px 0 6px;
+  }
+  .mobile > .globe {
+    --preview-height: clamp(190px, 36dvh, 305px);
+    height: 100%;
+  }
+  .globe .find input {
+    min-width: 0;
+    font-size: 16px;
+  }
+  .globe .tray[data-snap="2"] {
+    height: auto;
+  }
+  .globe .tray[data-snap="1"] {
+    height: var(--preview-height);
+  }
+  /* Keep the same map bounds behind the expanded results sheet. */
+  .globe:has([data-snap="2"]) #earth {
+    height: calc(100% - var(--preview-height) + 10px);
+  }
+}
+
+/* Profile, conversation and editing headers share the same title position. */
+main .pass header {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1.65fr) 1fr;
+}
+.pass header > :first-child {
+  justify-self: start;
+}
+.pass header > :last-child:not(strong) {
+  justify-self: end;
+}
+.pass header strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pass .identity > section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Quiet options until selected, with a second visual cue for the active rating. */
+main .mobile .secondary.searchBar {
+  font-weight: 450;
+  color: #55565b;
+}
+.mobile .logLinks a {
+  text-align: center;
+  padding-inline: 8px;
+}
+.mobile .logLinks a::before {
+  margin-inline: auto;
+}
+.mobile .interests button:not(.chosen),
+.mobile .moods button[aria-pressed="false"] {
+  background: white;
+  border: 1px solid #dedfe2;
+  color: #38393c;
+}
+.mobile .choice:not(.active) .bars i.filled {
+  background: #414247;
+}
+.mobile .choice.active::after {
+  content: "";
+  width: 6px;
+  height: 12px;
+  flex: none;
+  border: solid var(--orange);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin: 0 5px 3px auto;
+}
+.mobile .secondary[data-do^="rate:"][data-do$=":clear"] {
+  background: transparent;
+  color: var(--secondary);
+  border: 0;
+}
+
+/* Keep the main visit action within reach while reading place details. */
+main .mobile:has(> .primary[data-do^="log:"]) {
+  padding-bottom: 10px;
+  scroll-padding-bottom: 78px;
+}
+.mobile > .primary[data-do^="log:"] {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  box-shadow:
+    0 0 0 10px white,
+    0 -8px 10px 6px #1515150d;
+}
+@media (max-width: 370px) {
+  .mobile .interests button,
+  .mobile .moods button,
+  .mobile .walkActions > * {
+    font-size: 12px;
+    letter-spacing: -0.3px;
+    text-align: center;
+    white-space: normal;
+  }
+}
