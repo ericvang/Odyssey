@@ -140,6 +140,12 @@ const points = [
   [81, 77],
   [11, 15],
 ];
+function routePoints(items) {
+  if (items.every((k) => keys.includes(k)))
+    return items.map((k) => points[keys.indexOf(k)]);
+  // World locations have no anchors on the sample illustration.
+  return items.map((_, i) => [18 + 32 * i, 72 - 22 * i]);
+}
 function walkingPath(coords) {
   if (coords.length < 2) return "";
   const route = coords
@@ -167,7 +173,7 @@ function pathPreview(
   target = "Route",
   title = "Explore the walk",
 ) {
-  const coords = items.map((k) => points[keys.indexOf(k)]);
+  const coords = routePoints(items);
   const dots = coords
     .map(
       ([x, y], i) =>
@@ -192,7 +198,7 @@ function pathPreview(
   );
 }
 function atlas(items, link = true, active = "", big = false) {
-  const coords = items.map((k) => points[keys.indexOf(k)]);
+  const coords = routePoints(items);
   const line = link ? walkingPath(coords) : "";
   const svg = baseMap
     .replace("</svg>", line + "</svg>")
@@ -408,67 +414,12 @@ function visitRows(list, log) {
       .join("") || "<p>No places found. Try another name.</p>"
   );
 }
-function logPage(search) {
-  const plan = app.walk ? app.plan || pathKeys : [];
-  const done = app.walk?.logged || [];
-  const remaining = plan.filter((x) => !done.includes(x));
-  const preferred = [
-    ...new Set([...remaining, ...app.saved, ...suggestions(), ...keys]),
-  ];
-  const first = preferred[0];
-  const reason = remaining.length
-    ? "Next on your walk"
-    : plan.length
-      ? "All planned stops logged"
-      : app.saved.includes(first)
-        ? "From your saved places"
-        : app.theme === "All"
-          ? "Suggested nearby"
-          : "Based on your interest in " + app.theme.toLowerCase();
-  const input =
-    '<input id="lookup" aria-label="Find places" placeholder="Search by place, street or interest">';
-  if (search)
-    return (
-      header("Find a place", "Discover", "Cancel") +
-      input +
-      '<section id="matches">' +
-      visitRows(keys, false) +
-      "</section>"
-    );
+function searchPage() {
   return (
-    header("Log a visit", "Privacy", "Only me") +
-    (plan.length ? logPlan(plan, done) : "") +
-    input +
-    '<section id="matches"><small>' +
-    reason +
-    "</small>" +
-    (plan.length && !remaining.length
-      ? primary("Review this walk", "!finish")
-      : '<section class="logFocus">' +
-        picture(first) +
-        "<section><h2>" +
-        titleOf(first) +
-        "</h2><small>" +
-        streets[first] +
-        (locations[first].type ? "" : " · North Harbor") +
-        "</small><small>" +
-        types(first) +
-        "</small></section></section>" +
-        primary("Log " + titleOf(first) + " privately", "!log:" + first)) +
-    "<h2>Other places</h2>" +
-    preferred
-      .slice(1, 4)
-      .map((x) => placeRow(x, "!log:" + x, streets[x] + " · Log privately"))
-      .join("") +
-    "</section>" +
-    row(
-      "Connect several stops",
-      "Build an Odyssey with photos and a route",
-      "Compose",
-      "lake",
-    ) +
-    (app.walk ? "" : jump("Start a walk", "Adventure", "secondary")) +
-    "<small>Sample locations · No live GPS</small>"
+    header("Find a place", "Discover", "Cancel") +
+    '<input id="lookup" type="search" aria-label="Find places" placeholder="Search place, city or interest"><section id="matches">' +
+    visitRows(keys, false) +
+    "</section>"
   );
 }
 function ratingReturn(k, route) {
@@ -641,11 +592,10 @@ function editor(preview) {
         )
       : (app.draft.length ? primary("Review Odyssey", "Preview") : "") +
         (app.draft.length < 3
-          ? "<h2>Add a stop</h2>" +
-            keys
-              .filter((k) => !app.draft.includes(k))
-              .map((k) => placeRow(k, "!add:" + k, "Add to Odyssey"))
-              .join("")
+          ? "<h2>" +
+            (app.draft.length ? "Next stop" : "Choose a stop") +
+            "</h2>" +
+            chooser("draft")
           : ""))
   );
 }
@@ -925,8 +875,8 @@ function renderMobile(route) {
     Activity: activity,
     Cheers: activity,
     Discover: discover,
-    Log: () => logPage(false),
-    Search: () => logPage(true),
+    Log: logHome,
+    Search: searchPage,
     World: () => worldScreen(),
     Visited: visitedScreen,
     Filters: () =>
@@ -1035,24 +985,17 @@ function renderMobile(route) {
     localStorage.setItem(modelKey, JSON.stringify(app));
   }
   bindPhotos(section, save);
+  bindChooser(section);
   section.oninput = (e) => {
     const value = e.target.value;
-    if (e.target.id === "lookup")
-      document.querySelector("#matches").innerHTML = visitRows(
-        allKeys.filter((x) =>
-          (
-            titleOf(x) +
-            " " +
-            types(x) +
-            " " +
-            streets[x] +
-            (localPicks.includes(x) ? " local" : "")
-          )
-            .toLowerCase()
-            .includes(value.toLowerCase()),
-        ),
-        r === "Log",
-      );
+    if (e.target.id === "lookup") {
+      if (r === "Search")
+        section.querySelector("#matches").innerHTML = visitRows(
+          value.trim() ? matchPlaces(value) : keys,
+          false,
+        );
+      return;
+    }
     if (e.target.id === "tripName") app.title = value;
     if (e.target.dataset.caption)
       (app.notes[e.target.dataset.caption] ??= {}).caption = value;

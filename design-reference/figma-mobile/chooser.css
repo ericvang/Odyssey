@@ -1,0 +1,87 @@
+.mobile .logLinks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0 22px;
+}
+.mobile .logLinks a {
+  display: block;
+  width: 100%;
+  padding: 16px 12px;
+  border-radius: 15px;
+  background: var(--surface);
+  font-size: 15px;
+  letter-spacing: -0.3px;
+}
+.mobile .logLinks a:before {
+  content: "";
+  display: block;
+  width: 32px;
+  height: 16px;
+  background: center/contain no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Cpath d='M4 12L16 4L28 12' stroke='%23df481c' stroke-width='2' fill='none'/%3E%3Cg fill='white' stroke='%23181818' stroke-width='2'%3E%3Ccircle cx='4' cy='12' r='3'/%3E%3Ccircle cx='16' cy='4' r='3'/%3E%3Ccircle cx='28' cy='12' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  margin-bottom: 10px;
+}
+.mobile .logLinks a + a:before {
+  background: left/contain no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Cpath d='M1 4L10 1 20 4 30 1V12L20 15 10 12 1 15ZM10 1V12M20 4V15' fill='none' stroke='%23181818' stroke-width='1.5'/%3E%3Cpath d='M13 9L18 6' stroke='%23df481c' stroke-width='2'/%3E%3C/svg%3E");
+}
+.logLinks small {
+  margin-top: 3px;
+  letter-spacing: 0;
+}
+.sources:not([hidden]) {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mobile .sources button {
+  border: 1px solid #e2e3e5;
+  border-radius: 22px;
+  min-height: 37px;
+  font-size: 13px;
+  padding: 0 12px;
+}
+.mobile .sources [aria-pressed="true"] {
+  background: #171717;
+  color: white;
+  border-color: #171717;
+}
+.mobile .reason {
+  margin: 12px 0 3px;
+  font-size: 13px;
+}
+.mobile .candidate b {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 620;
+  border-radius: 18px;
+  background: var(--surface);
+  min-width: 34px;
+  padding: 9px 13px;
+}
+.mobile .chooser:not([data-mode="log"]) .candidate b {
+  font-size: 20px;
+  padding: 4px 10px;
+}
+.mobile .ideaLink {
+  width: 100%;
+  margin: 12px 0;
+}
+.logResult {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.logResult .row {
+  border: 0;
+  flex: 1;
+  min-width: 0;
+}
+.logResult .logHere {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 0 17px;
+  font-size: 14px;
+}
