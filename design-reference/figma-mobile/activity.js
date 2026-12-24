@@ -1,5 +1,9 @@
 const activityTabs = ["Following", "My Odysseys", "Ranks", "Saved"];
-const activityState = { tab: 0, offsets: [0, 0, 0, 0], compare: false };
+const activityState = {
+  tab: [0, 1, 2, 3].includes(sessionView.tab) ? sessionView.tab : 0,
+  offsets: [0, 0, 0, 0],
+  compare: false,
+};
 function activityBody() {
   switch (activityState.tab) {
     case 1:

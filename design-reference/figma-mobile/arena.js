@@ -171,6 +171,7 @@ function vote(section, control, choice, route) {
         commitArena(reopened || choice === "skip");
         persistMobile();
       }
+      history.replaceState({ ...history.state, comparison: arena }, "");
       renderMobile(route);
     },
     matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 190,

@@ -1,4 +1,12 @@
 const mapModes = {};
+for (const mode of ["World", "Visited"]) {
+  const saved = sessionView.maps?.[mode];
+  if (!saved || !Number.isFinite(saved.zoom) || ![0, 1, 2].includes(saved.snap))
+    continue;
+  const ll = saved.center;
+  if (Array.isArray(ll) && ll.length === 2 && ll.every(Number.isFinite))
+    mapModes[mode] = saved;
+}
 let disposeWorld;
 function visitedScreen() {
   return worldScreen(true);
@@ -30,6 +38,9 @@ function mountWorld(mode, target) {
     filter: "All",
     snap: 1,
   });
+  // A logged selection is no longer eligible for the "Unvisited Only" filter.
+  if (state.pin && seen.has(state.pin) && state.filter === "Unvisited Only")
+    state.filter = "All";
   if (allKeys.includes(target)) {
     Object.assign(state, {
       center: locations[target].ll,
@@ -418,7 +429,7 @@ function mountWorld(mode, target) {
   area.onclick = load;
   map.on("movestart", () => clearTimeout(timer));
   map.on("moveend", () => {
-    state.center = map.getCenter();
+    state.center = [map.getCenter().lat, map.getCenter().lng];
     state.zoom = map.getZoom();
     area.hidden =
       map.latLngToContainerPoint(last).distanceTo(map.getSize().divideBy(2)) <

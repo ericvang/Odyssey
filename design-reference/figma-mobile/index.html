@@ -102,10 +102,16 @@
       );
     }
     function show() {
-      const route = decodeURIComponent(location.hash.slice(1)) || "Activity";
+      const route = resolveRoute();
+      if (route === "Activity" && history.state?.view?.current === route)
+        activityState.tab = history.state.view.tab;
       document.title = "Odyssey · " + route.split("/")[0];
       disposeWorld?.();
       if (!route.startsWith("Rank/")) arena = undefined;
+      else if (!arena && history.state?.comparison?.key === route.split("/")[1])
+        arena = history.state.comparison;
+      if (arena)
+        history.replaceState({ ...history.state, comparison: arena }, "");
       if (!renderPassport(route)) renderMobile(route);
       bindReturn(route);
     }
@@ -120,6 +126,7 @@
   <link rel="stylesheet" href="vendor/leaflet.css" />
   <link rel="stylesheet" href="world.css" />
   <script src="vendor/leaflet.js"></script>
+  <script src="navigation.js"></script>
   <script src="world.js"></script>
   <script src="cities.js"></script>
   <script src="catalog.js"></script>
@@ -142,7 +149,6 @@
   <script src="itinerary.js"></script>
   <link rel="stylesheet" href="paging.css" />
   <script src="paging.js"></script>
-  <script src="navigation.js"></script>
   <script src="mobile.js"></script>
   <script>
     show();

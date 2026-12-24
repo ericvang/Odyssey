@@ -136,6 +136,7 @@ async function resetRecords() {
     await mediaOp("readwrite", (s) => s.clear());
     localStorage.removeItem(passportKey);
     localStorage.removeItem(modelKey);
+    clearView();
     location.replace("#Welcome");
     location.reload();
   } catch {

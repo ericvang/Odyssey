@@ -550,6 +550,9 @@ function walk(route) {
   )
     return walkPlanner();
   const walking = route === "Active" || route === "Paused";
+  const stops = walking ? app.plan : app.finished.stops;
+  const origin = walking ? app.walkOrigin : app.finished.origin;
+  const logged = (walking ? app.walk.logged : app.finished.logged) || [];
   const elapsed = app.walk
     ? app.walk.elapsed + (app.walk.paused ? 0 : Date.now() - app.walk.start)
     : 0;
@@ -563,14 +566,12 @@ function walk(route) {
       "Discover",
       "Close",
     ) +
-    itineraryMap(app.plan || pathKeys, {
-      origin: app.walkOrigin,
-      active: app.plan?.find((x) => !app.walk?.logged?.includes(x)),
+    itineraryMap(stops, {
+      origin,
+      active: walking ? stops.find((x) => !logged.includes(x)) : null,
     }) +
-    (app.walkOrigin
-      ? "<small>From " + clean(app.walkOrigin.name) + "</small>"
-      : "") +
-    directionLink(app.plan || pathKeys) +
+    (origin ? "<small>From " + clean(origin.name) + "</small>" : "") +
+    directionLink(stops) +
     (walking
       ? '<strong class="counter" id="clock">' +
         clockText(elapsed) +
@@ -588,23 +589,27 @@ function walk(route) {
           1,
         )
       : metrics([
-          [clockText(app.elapsed || 0), "Duration"],
-          [(app.plan || pathKeys).length, "Stops"],
+          [clockText(app.finished.elapsed), "Duration"],
+          [stops.length, "Stops"],
           ["Private", "Audience"],
         ]) +
-        (app.draft.length
-          ? row(
-              "Resume your draft",
-              "Finish the current Odyssey before importing this walk",
-              "Compose",
-            )
-          : primary("Add memories", "!walkDraft"))) +
-    (app.plan || pathKeys)
+        (app.finished.imported
+          ? app.draft.length
+            ? primary("Resume your draft", "Compose")
+            : primary("View my Odysseys", "Passport")
+          : app.draft.length
+            ? row(
+                "Resume your draft",
+                "Finish the current Odyssey before importing this walk",
+                "Compose",
+              )
+            : primary("Add memories", "!walkDraft"))) +
+    stops
       .map((k) =>
         placeRow(
           k,
           placeLink(k),
-          streets[k] + (app.walk?.logged?.includes(k) ? " · Logged" : ""),
+          streets[k] + (logged.includes(k) ? " · Logged" : ""),
         ),
       )
       .join("")
@@ -700,7 +705,17 @@ function renderMobile(route) {
             app.walk.paused ? "Paused" : "Active",
           )
         : primary("Start this walk", "!plan:" + k) +
-          action("Choose more stops", "beginHere:" + k, "secondary")),
+          (app.selectedStops?.length >= 3 && !app.selectedStops.includes(k)
+            ? jump("Review full plan", "Adventure", "secondary")
+            : action(
+                app.selectedStops?.length
+                  ? app.selectedStops.includes(k)
+                    ? "Review plan"
+                    : "Add to plan"
+                  : "Choose more stops",
+                "beginHere:" + k,
+                "secondary",
+              ))),
     Privacy: () =>
       header("Privacy", "Settings") +
       "<h2>Private by default</h2><p>Quick logs appear only in your history. Change who sees an Odyssey from its Edit menu.</p>" +
@@ -875,7 +890,7 @@ function renderMobile(route) {
       primary("Log my first place", "Log"),
     Tracking: () =>
       header("Path recording", "Compose", "Cancel") +
-      atlas(app.plan || pathKeys) +
+      atlas(app.walk ? app.plan : app.selectedStops || []) +
       "<h2>Start a walk?</h2><p>This preview times your walk and connects selected stops. It doesn’t record GPS coordinates.</p>" +
       primary("Start walk", "!start") +
       jump("Use stops only", "Compose", "secondary"),
@@ -1162,11 +1177,13 @@ function renderMobile(route) {
           next = "Passport/Outing/" + id;
           break;
         }
-      case "beginHere":
-        app.selectedStops = [v];
+      case "beginHere": {
+        const selected = (app.selectedStops ??= []);
+        if (!selected.includes(v) && selected.length < 3) selected.push(v);
         pickerSource.plan = "Nearby";
         next = "Adventure";
         break;
+      }
       case "pick": {
         const stops = (app.selectedStops ??= []);
         if (stops.length < 3 && !stops.includes(v)) stops.push(v);
@@ -1205,15 +1222,23 @@ function renderMobile(route) {
         next = app.walk.paused ? "Paused" : "Active";
         break;
       case "finish":
-        if (app.walk)
-          app.elapsed =
+        if (!app.walk) return;
+        app.finished = {
+          stops: [...app.plan],
+          logged: app.walk.logged || [],
+          origin: app.walkOrigin,
+          elapsed:
             app.walk.elapsed +
-            (app.walk.paused ? 0 : Date.now() - app.walk.start);
+            (app.walk.paused ? 0 : Date.now() - app.walk.start),
+        };
         delete app.walk;
         next = "Summary";
         break;
       case "walkDraft":
-        if (!app.draft.length) app.draft = [...(app.plan || pathKeys)];
+        if (!app.draft.length && app.finished && !app.finished.imported) {
+          app.draft = [...app.finished.stops];
+          app.finished.imported = true;
+        }
         next = "Compose";
         break;
     }

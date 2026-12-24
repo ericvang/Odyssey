@@ -51,7 +51,7 @@ function chooser(mode) {
     '"><input id="lookup" type="search" autocomplete="off" aria-label="Find places" placeholder="Search place, city or interest"><section class="sources"></section><section id="matches"></section></section>'
   );
 }
-const pickerSource = {};
+const pickerSource = { ...sessionView.sources };
 function bindChooser(section) {
   const root = section.querySelector(".chooser");
   for (const btn of section.querySelectorAll(".planned button"))
@@ -212,6 +212,13 @@ function logHome() {
         (next
           ? primary("Log " + titleOf(next), "!log:" + next)
           : primary("Review this walk", "!finish"))
+      : "") +
+    (app.finished && !app.finished.imported
+      ? row(
+          "Review completed walk",
+          app.finished.stops.map(titleOf).join(" → "),
+          "Summary",
+        )
       : "") +
     '<section class="logLinks">' +
     jump(

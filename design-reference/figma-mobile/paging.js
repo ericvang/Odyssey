@@ -1,6 +1,12 @@
 // Window the expensive part of each list, especially map tiles and pin layout.
 // Privacy and sorting must be applied before slicing.
-const listPages = new Map();
+const listPages = new Map(
+  Array.isArray(sessionView.pages)
+    ? sessionView.pages.filter(
+        (row) => Array.isArray(row) && Number.isInteger(row[1]) && row[1] >= 0,
+      )
+    : [],
+);
 function pageSlice(key, source, size = 24, newestLast = false) {
   const count = source.length;
   const last = Math.max(0, Math.ceil(count / size) - 1);

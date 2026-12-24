@@ -1,3 +1,87 @@
+// Keep navigation per tab. This is disposable UI state, never account data.
+const sessionKey = "odyssey.navigation.v1";
+function readSession() {
+  try {
+    return JSON.parse(sessionStorage.getItem(sessionKey)) || {};
+  } catch {
+    return {};
+  }
+}
+const sessionView = readSession();
+let resettingView = false;
+function clearView() {
+  resettingView = true;
+  try {
+    sessionStorage.removeItem(sessionKey);
+  } catch {
+    /* Session state may be disabled. */
+  }
+}
+function rememberView() {
+  if (resettingView) return;
+  try {
+    sessionStorage.setItem(
+      sessionKey,
+      JSON.stringify({
+        maps: mapModes,
+        tab: activityState.tab,
+        pages: [...listPages],
+        sources: pickerSource,
+      }),
+    );
+  } catch {
+    /* Navigation still works within the open document. */
+  }
+}
+addEventListener("pagehide", rememberView);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) rememberView();
+});
+function resolveRoute() {
+  let route;
+  try {
+    route = decodeURIComponent(location.hash.slice(1)) || "Activity";
+  } catch {
+    route = "";
+  }
+  const requested = route;
+  const [name, key] = route.split("/");
+  const known =
+    Object.hasOwn(flows, name) ||
+    [
+      "Rank",
+      "Picks",
+      "Duel",
+      "Plan",
+      "Place",
+      "Visited",
+      "Clue",
+      "Visitor",
+    ].includes(name);
+  if (!known) route = "Discover";
+  if (
+    [
+      "Place",
+      "Plan",
+      "Rating",
+      "Receipt",
+      "Memory",
+      "Stop rating",
+      "Rank",
+      "Duel",
+    ].includes(name) &&
+    (key || ["Place", "Plan", "Rank", "Duel"].includes(name)) &&
+    !allKeys.includes(key)
+  )
+    route = "Search";
+  if (["Active", "Paused"].includes(name))
+    route = app.walk ? (app.walk.paused ? "Paused" : "Active") : "Log";
+  if (name === "Summary" && !app.finished) route = "Log";
+  if (["Route", "Profile"].includes(name) && (app.removed || app.blocked))
+    route = "Friends";
+  if (route !== requested) history.replaceState(null, "", "#" + route);
+  return route;
+}
 // Keep the calling list, its query and scroll offset on the detail history entry.
 // Browser Back still works independently of the in-app close button.
 let incoming;
@@ -42,8 +126,11 @@ function enterDetail(target) {
     current,
     offset: container?.scrollTop || 0,
     query: container?.querySelector("#lookup, #friendSearch")?.value,
-    prior: history.state?.odyssey,
+    tab: activityState.tab,
+    panelOffset: container?.querySelector(".activityPanel")?.scrollTop,
   };
+  // The entry we are leaving already owns its own return destination.
+  history.replaceState({ ...history.state, view: incoming }, "");
 }
 document.addEventListener(
   "click",
@@ -61,22 +148,26 @@ document.addEventListener(
   },
   true,
 );
-let returning;
 function bindReturn(route) {
   const pending = incoming;
   incoming = null;
   if (pending?.target === route) history.replaceState({ odyssey: pending }, "");
-  if (returning?.current === route) {
-    history.replaceState({ odyssey: returning.prior }, "");
+  const view = history.state?.view;
+  if (view?.current === route) {
+    // Restore once so a subsequent inline re-render cannot undo new input.
+    const state = { ...history.state };
+    delete state.view;
+    history.replaceState(state, "");
     const field = main.querySelector("#lookup, #friendSearch");
-    if (field && returning.query) {
-      field.value = returning.query;
+    if (field && view.query) {
+      field.value = view.query;
       field.dispatchEvent(new Event("input", { bubbles: true }));
     }
     const el = main.querySelector(".mobile");
-    if (el) el.scrollTop = returning.offset;
+    if (el) el.scrollTop = view.offset;
+    const panel = main.querySelector(".activityPanel");
+    if (panel && view.panelOffset != null) panel.scrollTop = view.panelOffset;
   }
-  returning = null;
   const entry = history.state?.odyssey;
   if (!entry || entry.target !== route) return;
   const link = main.querySelector("header a");
@@ -84,7 +175,10 @@ function bindReturn(route) {
   link.href = "#" + entry.current;
   if (!["Done", "Close", "Cancel", "Exit"].includes(link.textContent))
     link.textContent = "‹ Back";
-  link.onclick = () => {
-    returning = entry;
+  link.onclick = (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    incoming = null;
+    history.back();
   };
 }
