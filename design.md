@@ -26,3 +26,7 @@ Scores are heuristic predictions, 1–5, in order: originality, usability, emoti
 | Quiet | 4/3/4/4/5/4/4/3/4 | One candidate minimizes choice under good GPS. Explicit change-place and back actions matter when confidence falls. Avoid gesture-only transitions. |
 
 Compare five-destination navigation in Editorial, four destinations plus action in Passport, map/drawer in Cartographer, and activity-first in Social. Quiet tests progressive disclosure. Reconsider the recommendation if participants repeatedly miss friends’ saves or cannot find manual search. A physical-device trial must establish actual timing.
+
+## Revised prototype direction
+
+Open on Editorial Explorer. A cream field guide, walnut action controls, muted green book cloth and an italic place title give the neighborhood its own identity. The featured venue has one explicitly private Log action. From the rail, selecting a labeled Log row commits the visit and returns to context with an inline receipt. Place details retain the longer path for audience, reactions and notes. Studio controls start collapsed.
