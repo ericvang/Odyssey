@@ -39,5 +39,5 @@ function destinationImage(k,cls){
  if(photo)return picture(photo,cls).replace(/alt="[^"]*"/,'alt="'+clean(titleOf(k))+'"')
  const x=Math.floor((lng+180)/360*4096)
  const y=Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*4096)
- return '<img loading="lazy" class="'+cls+'" src="https://basemaps.cartocdn.com/light_nolabels/12/'+x+'/'+y+'.png" onerror="this.onerror=null;this.src=\'../photos/coast.jpg\'" alt="'+clean(titleOf(k))+'">'
+ return '<img loading="lazy" class="'+cls+'" src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/12/'+y+'/'+x+'" onerror="this.onerror=null;this.src=\'../photos/coast.jpg\'" alt="'+clean(titleOf(k))+'">'
 }

@@ -497,36 +497,6 @@ function rating(k, shared) {
     action("Clear recommendation", "rate:" + k + ":clear", "secondary")
   );
 }
-function world(selected) {
-  const list = app.savedLayer
-    ? app.saved
-    : [...new Set(app.visits.map((v) => v.place))];
-  const items = list.filter((k) => !app.mapType || types(k) === app.mapType);
-  const pin = items.includes(selected) ? selected : items[0];
-  return (
-    header("World", "Filters", "Filters") +
-    segment(
-      [
-        ["Visited", "!layer:visited"],
-        ["Saved", "!layer:saved"],
-        [app.list ? "Show map" : "Show list", "!list"],
-      ],
-      app.savedLayer ? 1 : 0,
-    ) +
-    (!app.list ? atlas(items, false, pin, true) : "") +
-    "<small>North Harbor · " +
-    items.length +
-    " places · Illustrated map</small>" +
-    (pin
-      ? placeRow(pin, placeLink(pin), goals[app.ratings[pin]] || types(pin))
-      : "<p>No places in this layer.</p>") +
-    items
-      .filter((k) => k !== pin)
-      .map((k) => placeRow(k))
-      .join("") +
-    row("District history", "Timeline and territory", "Territory")
-  );
-}
 function archive(route) {
   if (route === "Saved")
     return (
@@ -964,7 +934,7 @@ function renderMobile(route) {
     Discover: discover,
     Log: () => logPage(false),
     Search: () => logPage(true),
-    World: () => world(arg),
+    World: () => worldScreen(),Visited: visitedScreen,
     Filters: () =>
       header("Map filters", "World") +
       ["All", ...Object.keys(categories)]
@@ -1043,7 +1013,8 @@ function renderMobile(route) {
     "</section>" +
     passNav.replace('class="on"', "");
   const section = main.querySelector(".mobile");
-  const tab = [
+  if(r==="World"||r==="Visited")mountWorld(r,arg)
+  const tab = r==="Visited"?"World":[
     "Rank",
     "Rating",
     "Receipt",
@@ -1219,7 +1190,9 @@ function renderMobile(route) {
       case "like":
         app.liked = !app.liked;
         break;
+      case "maplog":
       case "log":
+        section.inert=true;
         app.visits.push({ place: v, time: Date.now() });
         if (app.walk && (app.plan || pathKeys).includes(v)) {
           const logged = (app.walk.logged ??= []);
@@ -1228,7 +1201,7 @@ function renderMobile(route) {
         app.savedLayer = false;
         app.mapType = null;
         app.list = false;
-        next = "Receipt/" + v;
+        next = cmd==="maplog"?"Rating/"+v+"/World":"Receipt/" + v;
         break;
       case "rate": {
         const dest = r === "Rating" ? app.ratings : (app.notes[v] ??= {});
