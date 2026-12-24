@@ -240,15 +240,8 @@ function shareFeed() {
     .map((j) => pathPreview(j.photos, "Passport/Outing/" + j.id, j.title))
     .join("");
 }
-function activity() {
+function followingFeed() {
   return (
-    header("Odyssey", "Friends", "Friends") +
-    segment([
-      ["Following", "Activity"],
-      ["My Odysseys", "Passport"],
-      ["Ranks", "Picks"],
-      ["Saved", "Saved"],
-    ]) +
     shareFeed() +
     (app.blocked || app.removed
       ? row(
@@ -285,7 +278,7 @@ function activity() {
         "</section>" +
         "<p>That little field guide came in handy on the ridge. We even spotted a heron.</p>" +
         pathPreview()) +
-    "<small>You’re caught up · Local prototype</small>"
+    "<small class=endNote>You’re caught up</small>"
   );
 }
 function discover() {
@@ -487,7 +480,9 @@ function logPage(search) {
 function ratingReturn(k, route) {
   const origin = route.split("/")[2];
   if (origin === "Receipt") return "Receipt/" + k;
-  return ["World", "Visited", "Picks"].includes(origin) ? origin : placeLink(k);
+  return ["World", "Visited", "Picks", "Activity"].includes(origin)
+    ? origin
+    : placeLink(k);
 }
 function rating(k, shared, back = placeLink(k)) {
   const value = shared ? app.notes[k]?.rating : app.ratings[k];
@@ -809,55 +804,13 @@ function renderMobile(route) {
   const views = {
     Rank: () => comparisonArena(k),
     Picks: () => picksPage(arg === "Mira"),
-    Duel: () => duelPage(arg),
+    Duel: () =>
+      duelPage(arg, route.endsWith("/Activity") ? "Activity" : "Picks"),
     Plan: () =>
       header("Your destination", "Discover") +
       hero(k) +
       placeRow(k, placeLink(k), streets[k] + " · North Harbor") +
       primary("Start this walk", "!plan:" + k),
-    Friends: () =>
-      header("Friends", "People search", "Find people") +
-      (app.accepted
-        ? row(
-            "Sam Rivera",
-            "Friends · Connected today",
-            "Accepted",
-            "alex",
-            "person",
-          )
-        : "<h2>Requests</h2>" +
-          row("Sam Rivera", "Wants to connect", "!accept", "alex", "person") +
-          action("Accept request", "accept", "secondary")) +
-      "<h2>My circle</h2>" +
-      (app.blocked || app.removed
-        ? row("Manage connections", "Mira is no longer connected", "Trust")
-        : row(
-            "Mira Chen",
-            "View Passport · " + journeys.length + " Odysseys",
-            "Profile",
-            "mira",
-            "person",
-          ) + primary("Message Mira", "Profile/Chat")),
-    Trust: () =>
-      header("Connection", "Friends") +
-      row(
-        "Mira Chen",
-        app.blocked ? "Blocked" : app.removed ? "Disconnected" : "Friends",
-        "Friends",
-        "mira",
-        "person",
-      ) +
-      row(
-        app.blocked ? "Unblock Mira" : "Block Mira",
-        "Manage visibility on this device",
-        "!block",
-      ) +
-      row(
-        app.removed ? "Reconnect in demo" : "Remove friendship",
-        "Shared Odysseys are for friends only",
-        "!disconnect",
-      ) +
-      row("Report profile", "Simulate a private report", "Report"),
     Privacy: () =>
       header("Privacy", "Settings") +
       "<h2>Private by default</h2><p>Quick logs appear only in your history. Change who sees an Odyssey from its Edit menu.</p>" +
@@ -1015,14 +968,12 @@ function renderMobile(route) {
       primary("See my map", "World/" + k),
     Settings: () =>
       otherPage("Settings") + jump("Try onboarding", "Welcome", "secondary"),
-    "People search": () =>
-      header("Find friends", "Friends") +
-      '<input id="people" placeholder="Search username"><section id="matches">' +
-      row("Mira Chen", "@mirawalks", "Profile", "mira", "person") +
-      "</section>",
   };
+  const social = friendsView(
+    (app.blocked || app.removed) && r === "Route" ? "Friends" : r,
+  );
   let html;
-  if ((app.blocked || app.removed) && r === "Route") html = views.Friends();
+  if (social != null) html = social;
   else if (["Compose", "Order", "Preview"].includes(r))
     html = editor(r === "Preview");
   else if (["Memory", "Photo", "Book memory"].includes(r)) html = memory(k);
@@ -1041,18 +992,29 @@ function renderMobile(route) {
     passNav.replace('class="on"', "");
   const section = main.querySelector(".mobile");
   if (r === "World" || r === "Visited") mountWorld(r, arg);
+  const updateActivity = section.querySelector(".activityHub")
+    ? bindActivity(section)
+    : null;
+  if (social != null) bindFriends(section, r);
   const tab =
-    r === "Visited"
-      ? "World"
-      : ["Rank", "Rating", "Receipt", "Memory", "Preview", "Compose"].includes(
-            r,
-          )
-        ? "Log"
-        : ["Route", "Place", "Saved"].includes(r)
-          ? "Activity"
-          : ["Search", "Adventure", "Mystery", "Active"].includes(r)
-            ? "Discover"
-            : r;
+    social != null || updateActivity
+      ? "Activity"
+      : r === "Visited"
+        ? "World"
+        : [
+              "Rank",
+              "Rating",
+              "Receipt",
+              "Memory",
+              "Preview",
+              "Compose",
+            ].includes(r)
+          ? "Log"
+          : ["Route", "Place", "Saved"].includes(r)
+            ? "Activity"
+            : ["Search", "Adventure", "Mystery", "Active"].includes(r)
+              ? "Discover"
+              : r;
   main
     .querySelector(
       'nav a[href="#' + (Object.hasOwn(flows, tab) ? tab : "Passport") + '"]',
@@ -1079,11 +1041,6 @@ function renderMobile(route) {
         ),
         r === "Log",
       );
-    if (e.target.id === "people")
-      document.querySelector("#matches").innerHTML =
-        "mira chen @mirawalks".includes(value.toLowerCase())
-          ? row("Mira Chen", "@mirawalks", "Profile", "mira", "person")
-          : "<p>No matches.</p>";
     if (e.target.id === "tripName") app.title = value;
     if (e.target.id === "caption") (app.notes[k] ??= {}).caption = value;
     if (e.target.id === "audience") {
@@ -1126,7 +1083,7 @@ function renderMobile(route) {
       case "prefer":
         prefer(v, n);
         refreshRanks();
-        next = "Picks";
+        next = route.endsWith("/Activity") ? "Activity" : "Picks";
         break;
       case "localWalk":
         app.plan = localPicks.slice(0, 3);
@@ -1309,7 +1266,8 @@ function renderMobile(route) {
         break;
     }
     save();
-    if (next === route) renderMobile(route);
+    if (next === route && updateActivity) updateActivity();
+    else if (next === route) renderMobile(route);
     else location.hash = next;
   };
 }

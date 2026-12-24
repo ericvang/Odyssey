@@ -17,7 +17,7 @@ function prefer(first, other) {
   if (a > b) order.splice(b, 0, ...order.splice(a, 1));
   app.order = order;
 }
-function picksPage(friend) {
+function picksPage(friend, embedded = false) {
   const mine = revisitOrder();
   const connected = !app.blocked && !app.removed;
   friend = friend && connected;
@@ -30,15 +30,25 @@ function picksPage(friend) {
   const pending = [...new Set(app.visits.map((v) => v.place))].find(
     (k) => !mine.includes(k),
   );
-  const tabs = connected
-    ? segment(
-        [
-          ["Only me", "Picks"],
-          ["Mira’s picks", "Picks/Mira"],
-        ],
-        +friend,
-      )
-    : "";
+  const origin = embedded ? "/Activity" : "";
+  const tabs =
+    embedded && connected
+      ? jump(
+          picture(friend ? "alex" : "mira") +
+            (friend ? "Back to my ranks" : "Compare with Mira") +
+            "<b>›</b>",
+          friend ? "Picks" : "Picks/Mira",
+          "compareToggle",
+        )
+      : connected
+        ? segment(
+            [
+              ["Only me", "Picks"],
+              ["Mira’s picks", "Picks/Mira"],
+            ],
+            +friend,
+          )
+        : "";
   const shared = mine.filter((k) => list.includes(k));
   const favorite = list.find((k) => shared.includes(k));
   const insight =
@@ -86,8 +96,8 @@ function picksPage(friend) {
               app.ranks?.[k]?.isCalibrated === false
                 ? "Rank/" + k
                 : i < 2
-                  ? "Rating/" + k
-                  : "Duel/" + k,
+                  ? "Rating/" + k + origin
+                  : "Duel/" + k + origin,
               "pickLink",
             )) +
         "</section>"
@@ -95,24 +105,26 @@ function picksPage(friend) {
     })
     .join("");
   return (
-    header(
-      friend ? "Mira’s ranking" : "Your ranking",
-      friend ? "Profile" : "Passport",
-      "Passport",
-    ) +
+    (embedded
+      ? ""
+      : header(
+          friend ? "Mira’s ranking" : "Your ranking",
+          friend ? "Profile" : "Passport",
+          "Passport",
+        )) +
     tabs +
     (friend
       ? "<h2>" + clean(insight) + "</h2>"
       : "<h2>Where you’d return first</h2>") +
     rows +
     (!friend && mine.length > 1
-      ? primary("Choose your top spot", "Duel/" + mine[1])
+      ? primary("Choose your top spot", "Duel/" + mine[1] + origin)
       : "") +
     (!friend && pending
       ? row(
           "Rank " + titleOf(pending),
           "Visited · No recommendation yet",
-          "Rating/" + pending,
+          "Rating/" + pending + origin,
           pending,
         )
       : "") +
@@ -126,13 +138,13 @@ function picksPage(friend) {
     (friend ? row("See saved places", "Plan your next Odyssey", "Saved") : "")
   );
 }
-function duelPage(k) {
+function duelPage(k, back = "Picks") {
   const list = revisitOrder(),
     i = list.indexOf(k);
   if (i < 1) return picksPage(false);
   const pair = [list[i - 1], k];
   return (
-    header("Head to head", "Picks", "Cancel") +
+    header("Head to head", back, "Cancel") +
     "<h2>Which would you revisit first?</h2><p>Pick the place for spot #" +
     i +
     ". Your recommendations stay the same.</p>" +
