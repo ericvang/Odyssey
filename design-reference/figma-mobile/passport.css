@@ -1,0 +1,284 @@
+main {
+  background: #fffdf8;
+  color: #242221;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+main nav {
+  width: 100%;
+  background: #fffdf8;
+  border-top: 1px solid #e4ded6;
+}
+main nav a:nth-child(3) svg {
+  background: #bb472a;
+}
+main nav a.on {
+  color: #b63f22;
+}
+.pass {
+  height: 760px;
+  overflow: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  padding: 0 19px 24px;
+  box-sizing: border-box;
+}
+.pass * {
+  box-sizing: border-box;
+}
+.pass button,
+.pass a {
+  cursor: pointer;
+  font: 600 14px inherit;
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  min-height: 44px;
+  padding: 0;
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-weight: 620;
+  font-size: 14px;
+}
+.pass header,
+.pass .line,
+.pass .identity,
+.pass .tabs,
+.pass form.chat,
+.pass .buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pass header,
+.pass .line {
+  justify-content: space-between;
+}
+.pass header {
+  padding: 12px 0 6px;
+  font-size: 17px;
+  letter-spacing: -0.45px;
+}
+.pass header a,
+.pass header button {
+  color: #ad3d20;
+  min-width: 43px;
+}
+.pass .identity {
+  gap: 16px;
+  margin: 15px 0;
+}
+.pass .portrait {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.pass h1,
+.pass h2,
+.pass p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pass h1 {
+  font-size: 26px;
+  letter-spacing: -1px;
+  line-height: 1.12;
+}
+.pass h2 {
+  font-size: 18px;
+  letter-spacing: -0.45px;
+}
+.pass small {
+  display: block;
+  font-size: 13px;
+  color: #716965;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+.pass p {
+  line-height: 1.44;
+  font-size: 15px;
+  white-space: pre-wrap;
+}
+.pass .buttons {
+  margin: 18px 0;
+}
+.pass .buttons > * {
+  flex: 1;
+  border-radius: 11px;
+  background: #f0ebe5;
+}
+.pass .primary,
+.pass .buttons .primary {
+  background: #b54122;
+  color: white;
+  border-radius: 11px;
+  padding: 0 14px;
+}
+.pass .tabs {
+  border-bottom: 1px solid #e2dbd1;
+  margin: 16px 0 12px;
+  gap: 22px;
+}
+.pass .tabs button {
+  color: #776e68;
+  border-bottom: 2px solid transparent;
+}
+.pass .tabs button[aria-pressed="true"] {
+  color: #26211d;
+  border-color: #b54122;
+}
+.pass .gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-inline: -13px;
+}
+.pass .gallery button {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/5;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.pass .gallery img {
+  position: absolute;
+  inset: 0;
+}
+.pass .lock {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  background: #211e1bd9;
+  color: white;
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+}
+.pass .listing {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: left;
+  padding: 10px 0;
+  border-bottom: 1px solid #e7e1db;
+}
+.pass .listing img {
+  width: 55px;
+  height: 55px;
+  border-radius: 8px;
+}
+.pass .listing span {
+  flex: 1;
+}
+.pass .listing small {
+  font-weight: 400;
+}
+.pass .mapview {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #efeae1;
+}
+.pass .mapview > svg {
+  display: block;
+  width: 100%;
+}
+.pass .pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-height: 38px;
+  width: 38px;
+  border-radius: 50%;
+  color: white;
+  background: #a73d24;
+  border: 2px solid white;
+}
+.pass .cover {
+  height: 225px;
+  border-radius: 15px;
+  margin: 10px 0 16px;
+}
+.pass .stop {
+  margin: 18px 0;
+  display: block;
+}
+.pass .stop img {
+  height: 155px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.pass .stop a,
+.pass .stop button {
+  color: #ab381c;
+}
+.pass input,
+.pass textarea,
+.pass select {
+  font: inherit;
+  width: 100%;
+  display: block;
+  margin: 7px 0 16px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #d9d2ca;
+  border-radius: 10px;
+}
+.pass label {
+  font-weight: 600;
+  display: block;
+  margin-top: 14px;
+}
+.pass .choices {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.pass .choices button {
+  width: 30%;
+  height: 100px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.pass .choices [aria-pressed="true"] {
+  outline: 3px solid #b54122;
+  outline-offset: 2px;
+}
+.pass .bubble {
+  padding: 12px 16px;
+  border-radius: 17px 17px 3px 17px;
+  background: #f5dfd1;
+  margin: 13px 0 10px auto;
+  max-width: 86%;
+}
+.pass .chat {
+  position: sticky;
+  bottom: 0;
+  background: #fffdf8;
+  padding: 10px 0;
+}
+.pass .chat input {
+  margin: 0;
+  min-width: 0;
+}
+.pass .hint {
+  padding: 12px;
+  background: #f7ede2;
+  margin: 10px 0;
+  border-radius: 10px;
+}
+.pass .full {
+  width: 100%;
+  margin: 15px 0;
+}
+.pass .count {
+  font-size: 12px;
+  color: #716965;
+  margin-left: auto;
+}

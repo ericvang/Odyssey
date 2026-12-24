@@ -73,8 +73,10 @@
       position: absolute;
     }
   </style>
+  <link rel="stylesheet" href="passport.css" />
   <main></main>
   <script src="screens.js"></script>
+  <script src="passport.js"></script>
   <script>
     const main = document.querySelector("main");
     function fit() {
@@ -84,8 +86,19 @@
       );
     }
     function show() {
-      main.innerHTML =
-        pages[decodeURIComponent(location.hash.slice(1))] || pages.Activity;
+      const route = decodeURIComponent(location.hash.slice(1)) || "Activity";
+      if (renderPassport(route)) return;
+      main.innerHTML = (pages[route] || pages.Activity)
+        .replaceAll("rgb(48,73,189)", "rgb(178,64,33)")
+        .replaceAll("rgb(232,237,255)", "rgb(255,234,218)")
+        .replaceAll("rgb(243,244,248)", "rgb(246,243,239)");
+      main.querySelectorAll("[data-to]").forEach((el) => {
+        if (ids[el.dataset.to] === "Profile" && el.textContent.includes("You"))
+          el.onclick = (e) => {
+            e.stopPropagation();
+            location.hash = "Passport";
+          };
+      });
     }
     function openTarget(e) {
       const target = e.target.closest("[data-to]");
